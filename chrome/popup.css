@@ -52,3 +52,9 @@ button:disabled { opacity: .6; cursor: wait; }
 .links { display: flex; gap: 14px; justify-content: center; margin-top: 10px; font-size: 12px; }
 .links a { color: var(--muted, inherit); opacity: .8; }
 .links a:hover { opacity: 1; }
+
+.hdr-actions { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+header h1 { margin-right: 0; }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 6px; color: var(--muted); }
+.icon-btn:hover { color: var(--text, #F4EBDD); background: rgba(127, 127, 127, .18); }
+.icon-btn:focus-visible { outline: 2px solid #C9A24B; }
