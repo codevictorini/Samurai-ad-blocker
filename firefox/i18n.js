@@ -7,9 +7,12 @@ var LANG_NAMES = {
   nl: "Nederlands",
   de: "Deutsch",
   fr: "Français",
-  es: "Español"
+  es: "Español",
+  it: "Italiano",
+  pt: "Português",
+  tr: "Türkçe"
 };
-var DATE_LOCALES = { en: "en-GB", nl: "nl-BE", de: "de-DE", fr: "fr-FR", es: "es-ES" };
+var DATE_LOCALES = { en: "en-GB", nl: "nl-BE", de: "de-DE", fr: "fr-FR", es: "es-ES", it: "it-IT", pt: "pt-BR", tr: "tr-TR" };
 var I18N_LANG = "en";
 
 function pickLang(setting) {

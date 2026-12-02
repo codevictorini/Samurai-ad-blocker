@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "description": "__MSG_extDescription__",
   "permissions": [
     "declarativeNetRequest",
@@ -25,6 +25,9 @@
       "i18n/de.js",
       "i18n/fr.js",
       "i18n/es.js",
+      "i18n/it.js",
+      "i18n/pt.js",
+      "i18n/tr.js",
       "lists.js",
       "background.js"
     ]

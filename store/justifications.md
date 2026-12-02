@@ -73,7 +73,7 @@ Samurai Ad Blocker removes ads, pop-ups and trackers in Chrome, Edge and Brave.
 - Element picker to hide anything on a page
 - Allow a site, pause for 15 minutes, or toggle with Alt+Shift+S
 - Your own filters and list URLs, export and import of settings
-- Languages: English, Nederlands, Deutsch, Français, Español
+- Languages: English, Nederlands, Deutsch, Français, Español, Italiano, Português, Türkçe
 
 Private by design: no account, no analytics, no data collection. Settings and statistics stay in your browser. Open source: https://github.com/codevictorini/Samurai-ad-blocker
 

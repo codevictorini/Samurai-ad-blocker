@@ -1,5 +1,5 @@
 // Samurai Ad Blocker - service worker
-importScripts("i18n.js", "i18n/en.js", "i18n/nl.js", "i18n/de.js", "i18n/fr.js", "i18n/es.js", "lists.js");
+importScripts("i18n.js", "i18n/en.js", "i18n/nl.js", "i18n/de.js", "i18n/fr.js", "i18n/es.js", "i18n/it.js", "i18n/pt.js", "i18n/tr.js", "lists.js");
 
 const WHITELIST_RULE_ID = 1;
 const PAUSE_RULE_ID = 2;

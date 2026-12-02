@@ -54,7 +54,7 @@ Temporary add-ons disappear when Firefox closes. The Firefox build has not been 
 | **Your own rules** | Add custom filters in Adblock Plus syntax or extra list URLs. |
 | **Control** | Allow a site, pause for 15 minutes, or toggle the current site with `Alt+Shift+S`. |
 | **Statistics and backup** | Blocked counts per tab, per day and in total. Export and import all settings. |
-| **Languages** | English (default), Nederlands, Deutsch, Français, Español. |
+| **Languages** | English (default), Nederlands, Deutsch, Français, Español, Italiano, Português, Türkçe. |
 
 <p align="center">
 <img src="store/screenshots/2-options-general.png" width="49%" alt="Options page">

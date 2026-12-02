@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "Samurai Ad Blocker"
+  },
+  "extDescription": {
+    "message": "Blocco pubblicità veloce: blocca annunci, tracker, pop-up e pubblicità su YouTube. Con filtri personalizzati, selettore di elementi e molte opzioni."
+  },
+  "cmdToggleSite": {
+    "message": "Attiva/disattiva il blocco su questo sito"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "Samurai Ad Blocker"
+  },
+  "extDescription": {
+    "message": "Hızlı reklam engelleyici: reklamları, izleyicileri, açılır pencereleri ve YouTube reklamlarını engeller. Özel filtreler, öğe seçici ve birçok seçenekle."
+  },
+  "cmdToggleSite": {
+    "message": "Bu sitede engelleyiciyi aç/kapat"
+  }
+}
