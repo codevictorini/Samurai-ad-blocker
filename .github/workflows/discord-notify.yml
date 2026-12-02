@@ -39,7 +39,7 @@ jobs:
           COMMIT_AUTHOR: ${{ github.event.head_commit.author.name }}
         run: |
           jq -n \
-            --arg title "🚀 Nieuwe push naar \`$BRANCH\`" \
+            --arg title "🚀 New push to \`$BRANCH\`" \
             --arg desc "$COMMIT_MSG" \
             --arg url "$COMMIT_URL" \
             --arg repo "$REPO" \
@@ -58,9 +58,9 @@ jobs:
                 fields: [
                   { name: "📦 Repository", value: $repo, inline: true },
                   { name: "🌿 Branch", value: ("`" + $branch + "`"), inline: true },
-                  { name: "👤 Auteur", value: $author, inline: true }
+                  { name: "👤 Author", value: $author, inline: true }
                 ],
-                footer: { text: "Push door " + $actor },
+                footer: { text: "Pushed by " + $actor },
                 timestamp: (now | todate)
               }]
             }' > payload.json
@@ -85,10 +85,10 @@ jobs:
             TITLE="✅ Pull Request merged"
             COLOR=3066993
           elif [ "$ACTION" = "closed" ]; then
-            TITLE="❌ Pull Request gesloten"
+            TITLE="❌ Pull Request closed"
             COLOR=15158332
           elif [ "$ACTION" = "opened" ]; then
-            TITLE="🔀 Pull Request geopend"
+            TITLE="🔀 Pull Request opened"
             COLOR=15844367
           else
             TITLE="🔁 Pull Request $ACTION"
@@ -116,8 +116,8 @@ jobs:
                 color: $color,
                 fields: [
                   { name: "📦 Repository", value: $repo, inline: true },
-                  { name: "#️⃣ Nummer", value: $num, inline: true },
-                  { name: "👤 Auteur", value: $actor, inline: true },
+                  { name: "#️⃣ Number", value: $num, inline: true },
+                  { name: "👤 Author", value: $actor, inline: true },
                   { name: "🌿 Branches", value: ("`" + $head + "` → `" + $base + "`"), inline: false }
                 ],
                 footer: { text: "Pull Request" },
@@ -159,8 +159,8 @@ jobs:
                 fields: [
                   { name: "📦 Repository", value: $repo, inline: true },
                   { name: "🏷️ Tag", value: ("`" + $tag + "`"), inline: true },
-                  { name: "👤 Auteur", value: $actor, inline: true },
-                  { name: "📝 Release notes", value: (if $body == "" then "_geen notes_" else $body end), inline: false }
+                  { name: "👤 Author", value: $actor, inline: true },
+                  { name: "📝 Release notes", value: (if $body == "" then "_no notes_" else $body end), inline: false }
                 ],
                 footer: { text: "Release" },
                 timestamp: (now | todate)
@@ -181,9 +181,9 @@ jobs:
           AVATAR: ${{ env.GITHUB_AVATAR }}
         run: |
           if [ "$ACTION" = "opened" ]; then
-            TITLE="🐛 Issue geopend"; COLOR=15158332
+            TITLE="🐛 Issue opened"; COLOR=15158332
           elif [ "$ACTION" = "closed" ]; then
-            TITLE="✅ Issue gesloten"; COLOR=3066993
+            TITLE="✅ Issue closed"; COLOR=3066993
           else
             TITLE="🔁 Issue $ACTION"; COLOR=15158332
           fi
@@ -207,8 +207,8 @@ jobs:
                 color: $color,
                 fields: [
                   { name: "📦 Repository", value: $repo, inline: true },
-                  { name: "#️⃣ Nummer", value: $num, inline: true },
-                  { name: "👤 Auteur", value: $actor, inline: true }
+                  { name: "#️⃣ Number", value: $num, inline: true },
+                  { name: "👤 Author", value: $actor, inline: true }
                 ],
                 footer: { text: "Issue" },
                 timestamp: (now | todate)
