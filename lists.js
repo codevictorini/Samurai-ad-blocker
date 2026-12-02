@@ -30,6 +30,7 @@ const DEFAULT_SETTINGS = {
   cosmetic: true,      // advertentie-elementen verbergen
   stripParams: true,   // volgparameters (utm_, fbclid, gclid...) uit links halen
   badge: true,         // teller op het icoon
+  autoUpdate: true,    // filterlijsten automatisch downloaden (uit = alleen ingebouwde lijsten)
   updateDays: 3,       // filterlijsten verversen om de n dagen
   customUrls: [],      // eigen lijst-URL's
   customFilters: "",   // eigen filters (ABP-syntax)

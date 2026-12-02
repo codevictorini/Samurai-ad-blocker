@@ -9,6 +9,12 @@ Snelle adblocker-extensie (Manifest V3) voor Chrome, Edge en Brave.
 2. Klik **Uitgepakte extensie laden** en kies deze map.
 3. De filterlijsten worden na een paar minuten automatisch gedownload (of klik in de popup op *Filterlijsten nu bijwerken*).
 
+## Volledig op zichzelf
+De extensie hangt van **geen enkele andere extensie** af en laadt geen externe code. Alles draait lokaal:
+- `rules/ads.json` zit altijd in het pakket (basisset, werkt direct en offline).
+- **Ingebouwde lijsten:** `node tools/build-bundle.js` (internet nodig, Node 18+) bakt EasyList, uBlock, EasyPrivacy enz. in `rules/bundled.json` en `data/`. De extensie gebruikt die zonder ooit iets te downloaden.
+- Zet in de opties **Filterlijsten automatisch downloaden** uit: dan maakt de extensie geen enkele verbinding met lijstsites.
+
 ## Functies
 - **Netwerkblokkering** via `declarativeNetRequest` (native, geen vertraging van het laden): EasyList, uBlock filters, EasyPrivacy, uBlock privacy, uBlock badware, EasyList Nederland/België, Peter Lowe en uBlock-uitzonderingen. Optioneel: Fanboy Annoyances (cookiemeldingen) en Social.
 - **Elementen verbergen** (cosmetische filters) met per-domein opzoeken, zodat een pagina alleen de selectors laadt die nodig zijn.
@@ -24,6 +30,7 @@ Snelle adblocker-extensie (Manifest V3) voor Chrome, Edge en Brave.
 | Bestand | Rol |
 |---|---|
 | `rules/ads.json` | ingebouwde basisregels (direct actief, ook offline) |
+| `rules/bundled.json`, `data/` | ingebakken filterlijsten (gemaakt met `tools/build-bundle.js`) |
 | `lists.js` | lijsten downloaden en omzetten naar DNR- en verbergregels |
 | `background.js` | regels, pauze, alarmen, statistieken, menu en sneltoets |
 | `content.js` | verbergt elementen (ingebouwd + lijsten + eigen) |

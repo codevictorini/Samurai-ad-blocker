@@ -99,10 +99,14 @@ async function applyAll() {
   }
 
   // Alarmen: lijst-verversing en einde van pauze
-  const period = Math.max(1, Number(settings.updateDays) || 3) * 24 * 60;
-  const alarm = await chrome.alarms.get("refresh-lists");
-  if (!alarm || alarm.periodInMinutes !== period) {
-    chrome.alarms.create("refresh-lists", { delayInMinutes: 5, periodInMinutes: period });
+  if (settings.autoUpdate) {
+    const period = Math.max(1, Number(settings.updateDays) || 3) * 24 * 60;
+    const alarm = await chrome.alarms.get("refresh-lists");
+    if (!alarm || alarm.periodInMinutes !== period) {
+      chrome.alarms.create("refresh-lists", { delayInMinutes: 5, periodInMinutes: period });
+    }
+  } else {
+    chrome.alarms.clear("refresh-lists");
   }
   if (st.paused) chrome.alarms.create("unpause", { when: st.pausedUntil });
   else chrome.alarms.clear("unpause");
@@ -188,15 +192,40 @@ async function init(reason) {
       });
     });
   }
+  await seedBundled();
   await applyAll();
-  if (reason === "install") updateFilterLists();
+  if (reason === "install" && (await getSettings()).autoUpdate) updateFilterLists();
+}
+
+// Ingebouwde lijsten (in het pakket, gemaakt met tools/build-bundle.js): geen internet nodig.
+// De netwerkregels zitten als statische ruleset in het pakket; hier laden we de verbergregels.
+async function seedBundled() {
+  try {
+    const { listStatus, bundleSeeded } = await chrome.storage.local.get(["listStatus", "bundleSeeded"]);
+    const info = await (await fetch(chrome.runtime.getURL("data/bundle-info.json"))).json();
+    if (!info || (!info.rules && !info.generic)) return;
+    await chrome.storage.local.set({ bundleStatus: info });
+    if (listStatus && listStatus.ok) return;      // gedownloade (nieuwere) lijsten gaan voor
+    if (bundleSeeded === info.time) return;       // al geladen
+    const cos = await (await fetch(chrome.runtime.getURL("data/cosmetic.json"))).json();
+    const oldKeys = [];
+    for (let i = 0; i < BUCKETS; i++) oldKeys.push("cosD" + i);
+    await chrome.storage.local.remove(oldKeys);
+    const toStore = { cosG: cos.generic || "", bundleSeeded: info.time };
+    for (const b of Object.keys(cos.buckets || {})) toStore["cosD" + b] = cos.buckets[b];
+    await chrome.storage.local.set(toStore);
+  } catch (e) {
+    console.warn("Ingebouwde lijsten laden mislukt:", e);
+  }
 }
 
 chrome.runtime.onInstalled.addListener((d) => init(d.reason));
 chrome.runtime.onStartup.addListener(() => init("startup"));
 
 chrome.alarms.onAlarm.addListener(async (a) => {
-  if (a.name === "refresh-lists") updateFilterLists();
+  if (a.name === "refresh-lists") {
+    if ((await getSettings()).autoUpdate) updateFilterLists();
+  }
   else if (a.name === "unpause") {
     await chrome.storage.local.set({ pausedUntil: 0 });
     await applyAll();

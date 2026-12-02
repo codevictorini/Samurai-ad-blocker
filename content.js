@@ -12,6 +12,7 @@
   const parts = host.split(".");
   const hosts = [];
   for (let i = 0; i <= parts.length - 2; i++) hosts.push(parts.slice(i).join("."));
+  if (!hosts.length) hosts.push(host); // hosts met één label (localhost, intranet)
   const bucketKeys = [...new Set(hosts.map((h) => "cosD" + bucketOf(h)))];
 
   let data;

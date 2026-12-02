@@ -3,8 +3,12 @@ const normalizeHost = (h) => String(h || "").toLowerCase().replace(/^www\./, "")
 const nl = (n) => Number(n || 0).toLocaleString("nl-BE");
 const isWhitelisted = (host, wl) => wl.some((h) => host === h || host.endsWith("." + h));
 
-function renderListStatus(s) {
+function renderListStatus(s, bundle) {
   const el = $("listStatus");
+  if (!s && bundle && (bundle.rules || bundle.generic)) {
+    el.textContent = `Ingebouwde lijsten: ${nl(bundle.rules)} netwerkregels, ${nl(bundle.generic + bundle.domains)} verbergregels`;
+    return;
+  }
   if (!s) { el.textContent = "Filterlijsten: nog niet gedownload (basisfilters actief)"; return; }
   if (!s.ok) { el.textContent = "Bijwerken mislukt: " + (s.error || "onbekende fout"); return; }
   const d = new Date(s.time).toLocaleString("nl-BE", { dateStyle: "short", timeStyle: "short" });
@@ -16,7 +20,7 @@ function renderListStatus(s) {
 async function main() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const d = await chrome.storage.local.get(
-    ["enabled", "pausedUntil", "whitelist", "listStatus", "stats"]);
+    ["enabled", "pausedUntil", "whitelist", "listStatus", "stats", "bundleStatus"]);
   const enabled = d.enabled !== false;
   const whitelist = d.whitelist || [];
   const paused = (d.pausedUntil || 0) > Date.now();
@@ -37,7 +41,7 @@ async function main() {
   $("total").textContent = nl(stats.total);
   $("today").textContent = nl((stats.days || {})[new Date().toISOString().slice(0, 10)]);
 
-  renderListStatus(d.listStatus);
+  renderListStatus(d.listStatus, d.bundleStatus);
 
   $("globalToggle").checked = active;
   $("globalStatus").textContent = paused

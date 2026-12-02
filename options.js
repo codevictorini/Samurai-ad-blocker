@@ -1,6 +1,6 @@
 const $ = (id) => document.getElementById(id);
 const nl = (n) => Number(n || 0).toLocaleString("nl-BE");
-const BOOLS = ["cosmetic", "popups", "youtube", "stripParams", "badge"];
+const BOOLS = ["cosmetic", "popups", "youtube", "stripParams", "badge", "autoUpdate"];
 let loadedSettings = null;
 
 function el(tag, props, ...kids) {
@@ -11,7 +11,7 @@ function el(tag, props, ...kids) {
 }
 
 async function render() {
-  const d = await chrome.storage.local.get(["settings", "whitelist", "userCos", "stats", "listStatus"]);
+  const d = await chrome.storage.local.get(["settings", "whitelist", "userCos", "stats", "listStatus", "bundleStatus"]);
   const s = Object.assign({}, DEFAULT_SETTINGS, d.settings || {});
   s.lists = Object.assign({}, (d.settings && d.settings.lists) || {});
   loadedSettings = s;
@@ -31,6 +31,10 @@ async function render() {
   }
 
   renderListStatus(d.listStatus);
+  const b = d.bundleStatus;
+  $("bundleStatus").textContent = b && (b.rules || b.generic)
+    ? `In het pakket ingebouwd: ${nl(b.rules)} netwerkregels, ${nl(b.generic + b.domains)} verbergregels (${(b.lists || []).length} lijst(en)).`
+    : "In het pakket zit alleen de kleine basisset. Maak de volledige set met: node tools/build-bundle.js";
 
   // Whitelist
   const wl = $("whitelist");

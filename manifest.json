@@ -41,7 +41,8 @@
   },
   "declarative_net_request": {
     "rule_resources": [
-      { "id": "ads", "enabled": true, "path": "rules/ads.json" }
+      { "id": "ads", "enabled": true, "path": "rules/ads.json" },
+      { "id": "bundled", "enabled": true, "path": "rules/bundled.json" }
     ]
   },
   "content_scripts": [
