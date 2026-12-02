@@ -104,7 +104,8 @@ async function applyAll() {
   try {
     // We draw the badge ourselves (see the counter above), so Chrome's automatic one stays off.
     await chrome.declarativeNetRequest.setExtensionActionOptions({ displayActionCountAsBadgeText: false });
-    await chrome.action.setBadgeBackgroundColor({ color: "#D7263D" });
+    await chrome.action.setBadgeBackgroundColor({ color: "#C9A24B" });
+    try { await chrome.action.setBadgeTextColor({ color: "#14110F" }); } catch (e) {}
     badgeOn = !!settings.badge;
     if (!badgeOn) {
       for (const tab of await chrome.tabs.query({})) chrome.action.setBadgeText({ tabId: tab.id, text: "" }).catch(() => {});
@@ -173,10 +174,18 @@ function scheduleFlush() {
   }, 1500);
 }
 
+// Short label that fits the badge: 87, 999, 1.2k, 15k, 99k+
+function badgeLabel(n) {
+  if (n < 1000) return String(n);
+  if (n < 10000) return (Math.floor(n / 100) / 10).toFixed(1).replace(".0", "") + "k";
+  if (n < 100000) return Math.floor(n / 1000) + "k";
+  return "99k+";
+}
+
 function showBadge(tabId) {
   if (!badgeOn) return;
   const n = tabCounts.get(tabId) || 0;
-  chrome.action.setBadgeText({ tabId, text: n ? (n > 999 ? "999+" : String(n)) : "" }).catch(() => {});
+  chrome.action.setBadgeText({ tabId, text: n ? badgeLabel(n) : "" }).catch(() => {});
 }
 
 async function countBlocked(tabId) {
