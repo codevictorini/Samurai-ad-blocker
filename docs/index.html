@@ -221,10 +221,10 @@ footer .brand{font-size:16px}
     <div class="split">
       <div>
         <ol class="steps">
-          <li><a href="https://github.com/codevictorini/Samurai-ad-blocker/archive/refs/heads/main.zip">Download the zip</a> and unpack it to a folder you will keep.</li>
+          <li><a href="https://github.com/codevictorini/Samurai-ad-blocker/archive/refs/heads/main.zip">Download the zip</a> and unpack it to a folder you will keep. The extension is in the <code>chrome</code> folder inside it.</li>
           <li>Open <code>chrome://extensions</code> (or <code>edge://extensions</code>, <code>brave://extensions</code>).</li>
           <li>Turn on <strong>Developer mode</strong>.</li>
-          <li>Click <strong>Load unpacked</strong> and choose the unpacked folder.</li>
+          <li>Click <strong>Load unpacked</strong> and choose the <code>chrome</code> folder.</li>
           <li>Pin the shield to your toolbar. Done.</li>
         </ol>
       </div>
@@ -232,7 +232,7 @@ footer .brand{font-size:16px}
         <h3 style="font-size:22px;margin-bottom:10px">Or use git</h3>
         <pre class="code">git clone https://github.com/codevictorini/Samurai-ad-blocker.git</pre>
         <p style="margin-top:18px;color:var(--muted);font-size:15px">Do not move or delete the folder afterwards. Chrome loads the extension from it. To update, pull the latest version and press the reload icon on the extensions page.</p>
-        <p style="font-size:15px;color:var(--muted)">For the largest filter coverage, run <code>node tools/build-bundle.js</code> once. It downloads the lists and bakes them into the extension.</p>
+        <p style="font-size:15px;color:var(--muted)">For the largest filter coverage, run <code>node chrome/tools/build-bundle.js</code> once. It downloads the lists and bakes them into the extension.</p>
       </div>
     </div>
   </div>
