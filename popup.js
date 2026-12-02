@@ -42,8 +42,8 @@ async function main() {
   } catch (e) {}
 
   try {
-    const text = await chrome.action.getBadgeText({ tabId: tab.id });
-    $("count").textContent = text || "0";
+    const r = await chrome.runtime.sendMessage({ type: "getCount", tabId: tab.id });
+    $("count").textContent = num(r && r.count);
   } catch (e) {}
 
   const stats = d.stats || { total: 0, days: {} };

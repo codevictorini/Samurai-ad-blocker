@@ -3,10 +3,8 @@ importScripts("i18n.js", "i18n/en.js", "i18n/nl.js", "i18n/de.js", "i18n/fr.js",
 
 const WHITELIST_RULE_ID = 1;
 const PAUSE_RULE_ID = 2;
-const STRIP_RULE_ID = 3;
 
-const STRIP_REGEX =
-  "^https?://[^#]*[?&](utm_source|utm_medium|utm_campaign|utm_term|utm_content|utm_id|fbclid|gclid|gclsrc|dclid|gbraid|wbraid|msclkid|mc_eid|mc_cid|igshid|yclid|twclid|ttclid|_hsenc|_hsmi|mkt_tok|vero_id)=";
+const STRIP_BASE_ID = 10; // ids 10..99 are reserved for the tracking-parameter rules
 const STRIP_PARAMS = [
   "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "utm_id",
   "fbclid", "gclid", "gclsrc", "dclid", "gbraid", "wbraid", "msclkid", "mc_eid", "mc_cid",
@@ -79,22 +77,38 @@ async function applyAll() {
       condition: { urlFilter: "|http", resourceTypes: ["main_frame", "sub_frame"] }
     });
   }
-  if (settings.stripParams) {
-    addRules.push({
-      id: STRIP_RULE_ID, priority: 1,
-      action: { type: "redirect", redirect: { transform: { queryTransform: { removeParams: STRIP_PARAMS } } } },
-      condition: { regexFilter: STRIP_REGEX, resourceTypes: ["main_frame"] }
-    });
-  }
   await chrome.declarativeNetRequest.updateDynamicRules({
-    removeRuleIds: [WHITELIST_RULE_ID, PAUSE_RULE_ID, STRIP_RULE_ID],
+    removeRuleIds: [WHITELIST_RULE_ID, PAUSE_RULE_ID],
     addRules
   });
+
+  // Tracking-parameter rules: one small rule per parameter (a single big regex exceeds Chrome's
+  // 2KB regex limit). Failure here must never stop the rest of the setup.
+  try {
+    const stripIds = STRIP_PARAMS.map((_, i) => STRIP_BASE_ID + i);
+    await chrome.declarativeNetRequest.updateDynamicRules({
+      removeRuleIds: stripIds,
+      addRules: settings.stripParams
+        ? STRIP_PARAMS.map((p, i) => ({
+            id: STRIP_BASE_ID + i, priority: 1,
+            action: { type: "redirect", redirect: { transform: { queryTransform: { removeParams: STRIP_PARAMS } } } },
+            condition: { urlFilter: p + "=", isUrlFilterCaseSensitive: false, resourceTypes: ["main_frame"] }
+          }))
+        : []
+    });
+  } catch (e) {
+    console.warn("Tracking-parameter rules failed:", e);
+  }
   await syncMainScripts(active, st.whitelist, settings);
 
   try {
-    await chrome.declarativeNetRequest.setExtensionActionOptions({ displayActionCountAsBadgeText: !!settings.badge });
+    // We draw the badge ourselves (see the counter above), so Chrome's automatic one stays off.
+    await chrome.declarativeNetRequest.setExtensionActionOptions({ displayActionCountAsBadgeText: false });
     await chrome.action.setBadgeBackgroundColor({ color: "#D7263D" });
+    badgeOn = !!settings.badge;
+    if (!badgeOn) {
+      for (const tab of await chrome.tabs.query({})) chrome.action.setBadgeText({ tabId: tab.id, text: "" }).catch(() => {});
+    }
     await chrome.action.setTitle({ title: active ? t("actionTitle") : t("actionTitlePaused") });
   } catch (e) {
     console.warn("Badge settings failed:", e);
@@ -114,9 +128,24 @@ async function applyAll() {
   else chrome.alarms.clear("unpause");
 }
 
-// ---------- Statistics ----------
-const counted = new Map();
+// ---------- Blocked-request counter (per tab) and statistics ----------
+// Chrome's own DNR badge only exposes a placeholder string to extensions, so we count ourselves:
+// a request blocked by declarativeNetRequest fails with net::ERR_BLOCKED_BY_CLIENT.
+const tabCounts = new Map();      // tabId -> blocked requests on the current page
+let countsLoaded = false;
+let badgeOn = true;
+let pendingStats = 0;
+let flushTimer = 0;
 let statsChain = Promise.resolve();
+
+async function loadCounts() {
+  if (countsLoaded) return;
+  countsLoaded = true;
+  try {
+    const { tabCounts: saved } = await chrome.storage.session.get("tabCounts");
+    for (const [k, v] of Object.entries(saved || {})) if (!tabCounts.has(+k)) tabCounts.set(+k, v);
+  } catch (e) {}
+}
 
 function addStats(n) {
   statsChain = statsChain.then(async () => {
@@ -133,21 +162,42 @@ function addStats(n) {
   return statsChain;
 }
 
-async function bump(tabId) {
-  try {
-    const t = await chrome.action.getBadgeText({ tabId });
-    const n = parseInt(t, 10);
-    if (!(n > 0)) return;
-    const prev = counted.get(tabId) || 0;
-    const delta = n >= prev ? n - prev : n;
-    counted.set(tabId, n);
-    if (delta > 0) await addStats(delta);
-  } catch (e) {}
+function scheduleFlush() {
+  if (flushTimer) return;
+  flushTimer = setTimeout(() => {
+    flushTimer = 0;
+    const n = pendingStats;
+    pendingStats = 0;
+    if (n) addStats(n);
+    chrome.storage.session.set({ tabCounts: Object.fromEntries(tabCounts) }).catch(() => {});
+  }, 1500);
 }
 
-chrome.webNavigation.onBeforeNavigate.addListener((d) => { if (d.frameId === 0) bump(d.tabId); });
-chrome.webNavigation.onCommitted.addListener((d) => { if (d.frameId === 0) counted.delete(d.tabId); });
-chrome.tabs.onRemoved.addListener((id) => { bump(id).finally(() => counted.delete(id)); });
+function showBadge(tabId) {
+  if (!badgeOn) return;
+  const n = tabCounts.get(tabId) || 0;
+  chrome.action.setBadgeText({ tabId, text: n ? (n > 999 ? "999+" : String(n)) : "" }).catch(() => {});
+}
+
+async function countBlocked(tabId) {
+  await loadCounts();
+  tabCounts.set(tabId, (tabCounts.get(tabId) || 0) + 1);
+  pendingStats++;
+  showBadge(tabId);
+  scheduleFlush();
+}
+
+chrome.webRequest.onErrorOccurred.addListener(
+  (d) => { if (d.tabId >= 0 && d.error === "net::ERR_BLOCKED_BY_CLIENT") countBlocked(d.tabId); },
+  { urls: ["<all_urls>"] }
+);
+chrome.webNavigation.onCommitted.addListener((d) => {
+  if (d.frameId !== 0) return;
+  tabCounts.set(d.tabId, 0);
+  chrome.action.setBadgeText({ tabId: d.tabId, text: "" }).catch(() => {});
+  scheduleFlush();
+});
+chrome.tabs.onRemoved.addListener((id) => { tabCounts.delete(id); scheduleFlush(); });
 
 // ---------- Actions ----------
 async function setSiteAllowed(host, allowed) {
@@ -301,6 +351,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       case "removeUserSelector":
         await removeUserSelector(msg.host, msg.selector);
         return { ok: true };
+      case "getCount":
+        await loadCounts();
+        return { ok: true, count: tabCounts.get(msg.tabId) || 0 };
       case "resetStats":
         await chrome.storage.local.set({ stats: { total: 0, days: {} } });
         return { ok: true };

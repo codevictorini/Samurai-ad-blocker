@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "__MSG_extDescription__",
   "minimum_chrome_version": "111",
   "permissions": [
@@ -12,7 +12,8 @@
     "scripting",
     "alarms",
     "contextMenus",
-    "webNavigation"
+    "webNavigation",
+    "webRequest"
   ],
   "host_permissions": [
     "<all_urls>"
