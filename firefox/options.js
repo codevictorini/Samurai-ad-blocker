@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const BOOLS = ["cosmetic", "popups", "youtube", "stripParams", "badge", "autoUpdate"];
+const BOOLS = ["cosmetic", "cookies", "popups", "youtube", "stripParams", "badge", "autoUpdate"];
 let loadedSettings = null;
 let num = (n) => Number(n || 0).toLocaleString();
 
@@ -102,7 +102,53 @@ async function render() {
   $("sToday").textContent = num(days[new Date().toISOString().slice(0, 10)]);
   $("sMonth").textContent = num(Object.values(days).reduce((a, b2) => a + b2, 0));
   $("sTotal").textContent = num(st.total);
+  drawChart(days);
+  const secs = Math.round((st.total || 0) * 0.05);
+  const human = secs >= 3600 ? Math.floor(secs / 3600) + " h " + Math.round((secs % 3600) / 60) + " min"
+    : secs >= 60 ? Math.round(secs / 60) + " min" : secs + " s";
+  $("sSaved").textContent = t("statSaved", human);
 }
+
+// Bar chart of the last 30 days: one bar per calendar day, today in gold.
+function drawChart(days) {
+  const NS = "http://www.w3.org/2000/svg";
+  const box = $("chart");
+  box.replaceChildren();
+  const list = [];
+  for (let i = 29; i >= 0; i--) {
+    const dt = new Date(Date.now() - i * 86400000);
+    const key = dt.toISOString().slice(0, 10);
+    list.push({ n: days[key] || 0, label: dt.toLocaleDateString(dateLocale(), { day: "numeric", month: "short" }) });
+  }
+  const max = Math.max(...list.map((x) => x.n));
+  if (!max) { box.append(el("p", { className: "muted", textContent: t("statChartNone") })); return; }
+  const W = 600, H = 160, L = 40, B = 22, T = 8, bw = (W - L) / 30;
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.setAttribute("class", "chart-svg");
+  const mk = (name, attrs, text) => {
+    const n = document.createElementNS(NS, name);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  const top = Math.max(2, Math.ceil(max / 2) * 2);
+  const y = (v) => T + (H - T - B) * (1 - v / top);
+  for (const g of [0, 0.5, 1]) {
+    svg.append(mk("line", { x1: L, x2: W, y1: y(top * g), y2: y(top * g), class: "grid" }));
+    svg.append(mk("text", { x: L - 6, y: y(top * g) + 4, class: "axis", "text-anchor": "end" }, num(Math.round(top * g))));
+  }
+  list.forEach((x, i) => {
+    const h = (H - T - B) * (x.n / top);
+    const bar = mk("rect", { x: L + i * bw + 2, y: H - B - h, width: bw - 4, height: x.n ? Math.max(h, 1) : 0, class: i === 29 ? "bar today" : "bar" });
+    bar.append(mk("title", {}, t("statBlockedOn", x.label, num(x.n))));
+    svg.append(bar);
+  });
+  svg.append(mk("text", { x: L, y: H - 6, class: "axis" }, list[0].label));
+  svg.append(mk("text", { x: W, y: H - 6, class: "axis", "text-anchor": "end" }, list[29].label));
+  box.append(svg);
+}
+
 
 function renderListStatus(s) {
   const out = $("listStatus");

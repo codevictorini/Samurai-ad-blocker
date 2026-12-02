@@ -51,6 +51,31 @@
     }
   }
 
+  // Cookie banners (opt-in): well-known consent dialogs are hidden and page scrolling is restored.
+  if (settings.cookies) {
+    const consent = [
+      "#onetrust-banner-sdk", "#onetrust-consent-sdk", "#CybotCookiebotDialog", "#CybotCookiebotDialogBodyUnderlay",
+      "#didomi-host", "#didomi-popup", ".didomi-popup-backdrop", "#usercentrics-root", "#cmpbox", "#cmpwrapper",
+      ".qc-cmp2-container", ".fc-consent-root", "#truste-consent-track", "#cookie-law-info-bar", "#cookie-notice",
+      "#cookiebanner", "#cookie-banner", "#cookie-consent", "#cookieconsent", ".cc-window", ".cc-banner",
+      ".cookie-banner", ".cookie-notice", ".cookie-consent", ".cookie-consent-banner", ".cookies-banner",
+      ".cookie-popup", ".gdpr-banner", ".gdpr-consent", "#gdpr-cookie-notice", "#gdpr-banner", ".consent-banner",
+      "#consent-banner", "#CookieConsent", "[id^='sp_message_container']", "#sp-cc", "#moove_gdpr_cookie_info_bar",
+      ".osano-cm-window", ".osano-cm-dialog", "#iubenda-cs-banner", ".iubenda-cs-container", ".cmp-container"
+    ];
+    for (let i = 0; i < consent.length; i += 8) selectors.push(consent.slice(i, i + 8).join(","));
+    const unlockScroll = () => {
+      const found = consent.some((s) => { try { return document.querySelector(s); } catch (e) { return false; } });
+      if (!found) return;
+      for (const el of [document.documentElement, document.body]) {
+        if (el && getComputedStyle(el).overflow === "hidden") el.style.setProperty("overflow", "auto", "important");
+      }
+    };
+    setTimeout(unlockScroll, 800);
+    setTimeout(unlockScroll, 2500);
+  }
+
+
   // Everything goes into one stylesheet text: the browser skips invalid rules individually.
   // Groups of 8 selectors, so a single bad selector takes few others with it.
   const RULE = "{display:none!important;visibility:hidden!important}";

@@ -29,6 +29,7 @@ const DEFAULT_SETTINGS = {
   popups: true,        // block pop-ups opened without a click
   youtube: true,       // block YouTube ads
   cosmetic: true,      // hide ad elements
+  cookies: false,      // hide cookie consent banners (also enables the Annoyances list)
   stripParams: true,   // strip tracking parameters (utm_, fbclid, gclid...) from links
   badge: true,         // counter on the icon
   autoUpdate: true,    // download filter lists automatically (off = built-in lists only)
@@ -275,7 +276,7 @@ async function updateFilterLists() {
   const t0 = Date.now();
   try {
     const settings = await getSettings();
-    const wanted = FILTER_LISTS.filter((l) => (l.id in settings.lists ? settings.lists[l.id] : l.def));
+    const wanted = FILTER_LISTS.filter((l) => (l.id in settings.lists ? settings.lists[l.id] : l.def) || (l.id === "annoyances" && settings.cookies));
     for (const u of settings.customUrls || []) {
       if (typeof u === "string" && /^https:\/\/\S+$/.test(u)) wanted.push({ name: u, url: u });
     }

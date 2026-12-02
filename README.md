@@ -3,7 +3,7 @@
 <h1 align="center">Samurai Ad Blocker</h1>
 
 <p align="center">
-A free, open-source ad blocker for Chrome, Edge, Brave and Firefox.<br>
+A free, source-available ad blocker for Chrome, Edge, Brave and Firefox.<br>
 No account, no tracking, no other extension needed.
 </p>
 
@@ -126,3 +126,7 @@ node chrome/tools/build-bundle.js  # bake the full filter lists in (needs intern
 ## Contributing
 
 Bug reports and ideas are welcome on the [issues page](https://github.com/codevictorini/Samurai-ad-blocker/issues). For a site that looks broken, include the address and what you expected to see.
+
+## License
+
+Samurai Ad Blocker is **source-available**, not open source. You may read, run and modify the code for yourself and contribute changes through issues and pull requests. You may **not** publish it, or a modified version, to the Chrome Web Store, Firefox Add-ons, Edge Add-ons or any other store, and you may not distribute built copies. The name and the logo are protected and cannot be reused. Read the full [LICENSE](LICENSE) and the [branding notice](branding/README.md).

@@ -1,4 +1,4 @@
-# Chrome Web Store justifications (Samurai Ad Blocker v3.1.1)
+# Chrome Web Store justifications (Samurai Ad Blocker v3.4.0)
 
 ## Single purpose
 Samurai Ad Blocker blocks advertisements, pop-ups and trackers on web pages that the user visits.
@@ -59,7 +59,7 @@ https://codevictorini.github.io/Samurai-ad-blocker/privacy.html
 (requires GitHub Pages: Settings → Pages → branch main, folder /docs)
 
 ## Short description (max 132 characters)
-Free, open-source ad blocker. Blocks ads, pop-ups, YouTube ads and trackers. No accounts, no tracking, works on its own.
+Free, source-available ad blocker. Blocks ads, pop-ups, YouTube ads and trackers. No accounts, no tracking, works on its own.
 
 ## Detailed description
 Samurai Ad Blocker removes ads, pop-ups and trackers in Chrome, Edge and Brave.

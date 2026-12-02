@@ -1,0 +1,66 @@
+Samurai Ad Blocker Source-Available License
+Version 1.0
+
+Copyright (c) 2026 codevictorini. All rights reserved except as stated below.
+
+"Software" means all source code, scripts, rules and documentation in this
+repository, except the Branding and the Third-Party Material defined below.
+"Branding" means the name "Samurai Ad Blocker", the shield, sun and sword logo,
+and every file in the branding/ and store/ folders, including icons, screenshots
+and promotional images.
+
+1. What you may do
+   You may, free of charge:
+   a) read, run, and use the Software for yourself, including loading it
+      unpacked in your own browser;
+   b) modify the Software for your own use and for experiments;
+   c) make a fork on GitHub and submit your changes back as issues or pull
+      requests. By submitting a change you allow the owner to use it in the
+      Software under any terms, including this license.
+
+2. What you may not do
+   You may not, without written permission from the owner:
+   a) publish, upload, list or submit the Software, or any modified version or
+      derivative of it, to the Chrome Web Store, Microsoft Edge Add-ons,
+      Firefox Add-ons (addons.mozilla.org), Opera add-ons, or any other
+      extension store, app store, package registry or marketplace;
+   b) distribute packaged or built copies (such as .zip, .crx, .xpi or .exe
+      files) of the Software or of modified versions to other people;
+   c) sell, rent or charge for the Software, or include it in a paid product
+      or service;
+   d) remove or change this license or the copyright notice;
+   e) present the Software or a modified version as your own work or as the
+      official Samurai Ad Blocker.
+   Sharing a link to this repository or to the official release is always
+   allowed.
+
+3. Branding
+   The Branding is not licensed to you. All rights in it are reserved by the
+   owner. You may not copy, modify, redraw, or use the Branding, or anything
+   confusingly similar to it, in any other project, product, extension, store
+   listing, website or social media account. A modified version of the Software
+   that you run for yourself, or a fork made for contributing, must not use the
+   name "Samurai Ad Blocker" or the logo to suggest that it is the official
+   version. You may use the name and logo only to refer truthfully to the
+   official project (for example to link to it).
+
+4. Third-party material
+   Filter lists that the extension downloads or that you bake into it with the
+   build tools (for example EasyList, EasyPrivacy, uBlock filters and Peter
+   Lowe's list), and other third-party components, belong to their authors and
+   stay under their own licenses. This license does not apply to them.
+
+5. Ending of the license
+   If you break these terms, your rights under this license end immediately.
+   They are restored if you stop the breach and the owner agrees in writing.
+
+6. No warranty
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+   PURPOSE AND NON-INFRINGEMENT. THE OWNER IS NOT LIABLE FOR ANY CLAIM, DAMAGES
+   OR OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
+
+7. Permission and contact
+   To ask for permission for anything not allowed here, open an issue at
+   https://github.com/codevictorini/Samurai-ad-blocker/issues or write to the
+   owner on Discord: https://discord.gg/FQEDvvkNzM

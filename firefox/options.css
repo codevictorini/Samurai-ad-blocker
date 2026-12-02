@@ -37,3 +37,13 @@ code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
 .empty { color: var(--muted); font-size: 13px; }
 
 .links { display: flex; gap: 18px; flex-wrap: wrap; }
+
+.chart { margin: 8px 0 12px; }
+.chart-svg { width: 100%; height: auto; display: block; }
+.chart-svg .grid { stroke: var(--line); stroke-width: 1; }
+.chart-svg .axis { fill: var(--muted); font-size: 11px; }
+.chart-svg .bar { fill: var(--red); }
+.chart-svg .bar.today { fill: #C9A24B; }
+.chart-svg .bar:hover { opacity: .8; }
+
+.links a { color: var(--fg); }

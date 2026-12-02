@@ -27,6 +27,7 @@
       <label class="opt"><input type="checkbox" id="popups"> <span><b data-i18n="optPopups"></b><small data-i18n="optPopupsDesc"></small></span></label>
       <label class="opt"><input type="checkbox" id="youtube"> <span><b data-i18n="optYoutube"></b><small data-i18n="optYoutubeDesc"></small></span></label>
       <label class="opt"><input type="checkbox" id="stripParams"> <span><b data-i18n="optStrip"></b><small data-i18n="optStripDesc"></small></span></label>
+      <label class="opt"><input type="checkbox" id="cookies"> <span><b data-i18n="optCookies"></b><small data-i18n="optCookiesDesc"></small></span></label>
       <label class="opt"><input type="checkbox" id="badge"> <span><b data-i18n="optBadge"></b><small data-i18n="optBadgeDesc"></small></span></label>
       <p class="muted" data-i18n-html="optShortcut"></p>
     </section>
@@ -68,6 +69,9 @@
       <p><span data-i18n="statToday">Today</span>: <b id="sToday">0</b> ·
          <span data-i18n="statMonth">Last 30 days</span>: <b id="sMonth">0</b> ·
          <span data-i18n="statTotal">Total</span>: <b id="sTotal">0</b></p>
+      <h3 data-i18n="statChart">Blocked per day, last 30 days</h3>
+      <div id="chart" class="chart" role="img" aria-label="Blocked per day"></div>
+      <p><b id="sSaved"></b><br><small class="muted" data-i18n="statSavedNote"></small></p>
       <button id="resetStats" data-i18n="optResetStats">Clear statistics</button>
     </section>
 
