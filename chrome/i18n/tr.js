@@ -93,6 +93,7 @@
   linkWebsite: "Web sitesi",
   linkPrivacy: "Gizlilik politikası",
   linkGithub: "GitHub",
+  linkCreator: "Geliştirici",
   optResetStats: "İstatistikleri temizle",
 
   secBackup: "Yedekleme",

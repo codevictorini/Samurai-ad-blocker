@@ -93,6 +93,7 @@
   linkWebsite: "Website",
   linkPrivacy: "Privacy policy",
   linkGithub: "GitHub",
+  linkCreator: "Creator",
   optResetStats: "Clear statistics",
 
   secBackup: "Backup",

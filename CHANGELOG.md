@@ -3,6 +3,10 @@
 All notable changes to Samurai Ad Blocker. Newest first. Versions follow the
 `manifest.json` of the extension; the Chrome and Firefox builds share version numbers.
 
+## 3.5.1 - 2026-12-02
+### Added
+- "Creator" link to the creator's portfolio in the popup, on the options page, on the website menu and in the README.
+
 ## 3.5.0 - 2026-12-02
 ### Added
 - Three new interface languages: Italiano, Português and Türkçe (now 8 in total).

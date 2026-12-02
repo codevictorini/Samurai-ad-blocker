@@ -90,6 +90,7 @@
   linkWebsite: "Webseite",
   linkPrivacy: "Datenschutz",
   linkGithub: "GitHub",
+  linkCreator: "Entwickler",
   optResetStats: "Statistik löschen",
 
   secBackup: "Sicherung",

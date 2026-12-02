@@ -96,6 +96,7 @@
   linkWebsite: "Site",
   linkPrivacy: "Política de privacidade",
   linkGithub: "GitHub",
+  linkCreator: "Criador",
   optResetStats: "Limpar estatísticas",
 
   secBackup: "Backup",
