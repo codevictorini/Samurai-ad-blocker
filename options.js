@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
-const nl = (n) => Number(n || 0).toLocaleString("nl-BE");
 const BOOLS = ["cosmetic", "popups", "youtube", "stripParams", "badge", "autoUpdate"];
 let loadedSettings = null;
+let num = (n) => Number(n || 0).toLocaleString();
 
 function el(tag, props, ...kids) {
   const e = document.createElement(tag);
@@ -10,88 +10,116 @@ function el(tag, props, ...kids) {
   return e;
 }
 
+function errorText(e) {
+  if (e === "no_lists") return t("errNoLists");
+  return e || t("errUnknown");
+}
+
+function flash(text) {
+  const m = $("saved");
+  m.textContent = text;
+  m.hidden = false;
+  setTimeout(() => (m.hidden = true), 4000);
+}
+
+function fillLanguage(current) {
+  const sel = $("language");
+  sel.replaceChildren(el("option", { value: "auto", textContent: t("optLangAuto") }));
+  for (const [code, name] of Object.entries(LANG_NAMES)) {
+    sel.append(el("option", { value: code, textContent: name }));
+  }
+  sel.value = current || "auto";
+}
+
+function fillDays(current) {
+  const sel = $("updateDays");
+  sel.replaceChildren();
+  for (const n of [1, 2, 3, 7]) {
+    sel.append(el("option", { value: String(n), textContent: n === 1 ? t("optDay1") : t("optDays", n) }));
+  }
+  sel.value = String(current);
+}
+
 async function render() {
-  const d = await chrome.storage.local.get(["settings", "whitelist", "userCos", "stats", "listStatus", "bundleStatus"]);
+  const d = await chrome.storage.local.get(
+    ["settings", "whitelist", "userCos", "stats", "listStatus", "bundleStatus"]);
   const s = Object.assign({}, DEFAULT_SETTINGS, d.settings || {});
   s.lists = Object.assign({}, (d.settings && d.settings.lists) || {});
   loadedSettings = s;
 
+  fillLanguage(s.language);
+  fillDays(s.updateDays);
   for (const k of BOOLS) $(k).checked = !!s[k];
-  $("updateDays").value = String(s.updateDays);
   $("customUrls").value = (s.customUrls || []).join("\n");
   $("customFilters").value = s.customFilters || "";
 
-  // Lijsten
   const box = $("lists");
   box.replaceChildren();
   for (const l of FILTER_LISTS) {
     const cb = el("input", { type: "checkbox", id: "list_" + l.id });
     cb.checked = l.id in s.lists ? !!s.lists[l.id] : l.def;
-    box.append(el("label", { className: "opt" }, cb, el("span", {}, el("b", { textContent: l.name }))));
+    box.append(el("label", { className: "opt" }, cb, el("span", {}, el("b", { textContent: t("list_" + l.id) }))));
   }
 
   renderListStatus(d.listStatus);
   const b = d.bundleStatus;
   $("bundleStatus").textContent = b && (b.rules || b.generic)
-    ? `In het pakket ingebouwd: ${nl(b.rules)} netwerkregels, ${nl(b.generic + b.domains)} verbergregels (${(b.lists || []).length} lijst(en)).`
-    : "In het pakket zit alleen de kleine basisset. Maak de volledige set met: node tools/build-bundle.js";
+    ? t("bundleInfo", num(b.rules), num(b.generic + b.domains), (b.lists || []).length)
+    : t("bundleNone");
 
-  // Whitelist
   const wl = $("whitelist");
   wl.replaceChildren();
   const hosts = d.whitelist || [];
-  if (!hosts.length) wl.append(el("div", { className: "empty", textContent: "Geen sites uitgezet." }));
+  if (!hosts.length) wl.append(el("div", { className: "empty", textContent: t("optNoWhitelist") }));
   for (const h of hosts) {
-    const b = el("button", { textContent: "Verwijderen" });
-    b.onclick = async () => {
+    const btn = el("button", { textContent: t("optRemove") });
+    btn.onclick = async () => {
       await chrome.runtime.sendMessage({ type: "setSiteAllowed", host: h, allowed: false });
       render();
     };
-    wl.append(el("div", { className: "item" }, el("code", { textContent: h }), b));
+    wl.append(el("div", { className: "item" }, el("code", { textContent: h }), btn));
   }
 
-  // Eigen verborgen elementen
   const uc = $("userCos");
   uc.replaceChildren();
   const cos = d.userCos || {};
   const hostKeys = Object.keys(cos);
-  if (!hostKeys.length) {
-    uc.append(el("div", { className: "empty", textContent: "Nog geen elementen verborgen. Gebruik 'Element blokkeren' in het popup of het rechtermuisknopmenu." }));
-  }
+  if (!hostKeys.length) uc.append(el("div", { className: "empty", textContent: t("optNoUserCos") }));
   for (const h of hostKeys) {
     for (const sel of cos[h]) {
-      const b = el("button", { textContent: "Verwijderen" });
-      b.onclick = async () => {
+      const btn = el("button", { textContent: t("optRemove") });
+      btn.onclick = async () => {
         await chrome.runtime.sendMessage({ type: "removeUserSelector", host: h, selector: sel });
         render();
       };
-      uc.append(el("div", { className: "item" }, el("span", {}, el("b", { textContent: h + " " }), el("code", { textContent: sel })), b));
+      uc.append(el("div", { className: "item" },
+        el("span", {}, el("b", { textContent: h + " " }), el("code", { textContent: sel })), btn));
     }
   }
 
-  // Statistieken
   const st = d.stats || { total: 0, days: {} };
   const days = st.days || {};
-  $("sToday").textContent = nl(days[new Date().toISOString().slice(0, 10)]);
-  $("sMonth").textContent = nl(Object.values(days).reduce((a, b) => a + b, 0));
-  $("sTotal").textContent = nl(st.total);
+  $("sToday").textContent = num(days[new Date().toISOString().slice(0, 10)]);
+  $("sMonth").textContent = num(Object.values(days).reduce((a, b2) => a + b2, 0));
+  $("sTotal").textContent = num(st.total);
 }
 
 function renderListStatus(s) {
-  const el2 = $("listStatus");
-  if (!s) { el2.textContent = "Nog niet gedownload (de ingebouwde basisfilters zijn actief)."; return; }
-  if (!s.ok) { el2.textContent = "Laatste poging mislukt: " + (s.error || "onbekende fout"); return; }
-  const d = new Date(s.time).toLocaleString("nl-BE", { dateStyle: "short", timeStyle: "short" });
-  let t = `Laatst bijgewerkt ${d}: ${nl(s.rules)} netwerkregels, ${nl(s.generic + s.domains)} verbergregels, ${s.lists} lijst(en)` +
-    (s.ms ? `, ${(s.ms / 1000).toFixed(1)} s` : "") + ".";
-  if (s.dropped) t += ` ${nl(s.dropped)} regels pasten niet binnen de Chrome-limiet.`;
-  if (s.failed && s.failed.length) t += ` Mislukt: ${s.failed.join(", ")}.`;
-  el2.textContent = t;
+  const out = $("listStatus");
+  if (!s) { out.textContent = t("lsNone"); return; }
+  if (!s.ok) { out.textContent = t("lsFailed", errorText(s.error)); return; }
+  const d = new Date(s.time).toLocaleString(dateLocale(), { dateStyle: "short", timeStyle: "short" });
+  let text = t("lsOk", d, num(s.rules), num(s.generic + s.domains), s.lists);
+  if (s.ms) text += t("lsMs", (s.ms / 1000).toFixed(1));
+  if (s.dropped) text += t("lsDropped", num(s.dropped));
+  if (s.failed && s.failed.length) text += t("lsFailedLists", s.failed.join(", "));
+  out.textContent = text;
 }
 
 function collect() {
   const s = Object.assign({}, loadedSettings);
   for (const k of BOOLS) s[k] = $(k).checked;
+  s.language = $("language").value;
   s.updateDays = Number($("updateDays").value) || 3;
   s.customUrls = $("customUrls").value.split("\n").map((x) => x.trim()).filter((x) => /^https:\/\/\S+$/.test(x));
   s.customFilters = $("customFilters").value;
@@ -108,19 +136,28 @@ async function save() {
   await chrome.storage.local.set({ settings: next });
   await chrome.runtime.sendMessage({ type: "settingsChanged", relist });
   loadedSettings = next;
-  const m = $("saved");
-  m.textContent = relist ? "Opgeslagen ✔ – filterlijsten worden op de achtergrond bijgewerkt" : "Opgeslagen ✔";
-  m.hidden = false;
-  setTimeout(() => (m.hidden = true), 4000);
+  flash(relist ? t("optSavedRelist") : t("optSaved"));
 }
+
+// Changing the language applies immediately.
+$("language").onchange = async () => {
+  const d = await chrome.storage.local.get("settings");
+  const s = Object.assign({}, d.settings || {}, { language: $("language").value });
+  await chrome.storage.local.set({ settings: s });
+  await chrome.runtime.sendMessage({ type: "settingsChanged", relist: false });
+  await initI18n();
+  num = (n) => Number(n || 0).toLocaleString(dateLocale());
+  applyI18n();
+  await render();
+};
 
 $("save").onclick = save;
 $("updateNow").onclick = async () => {
   const b = $("updateNow");
-  b.disabled = true; b.textContent = "Bezig…";
+  b.disabled = true; b.textContent = t("optWorking");
   await save();
   const res = await chrome.runtime.sendMessage({ type: "updateLists" });
-  b.disabled = false; b.textContent = "Nu bijwerken";
+  b.disabled = false; b.textContent = t("optUpdateNow");
   if (res && !res.busy) renderListStatus(res);
 };
 $("resetStats").onclick = async () => {
@@ -132,7 +169,7 @@ $("export").onclick = async () => {
   const d = await chrome.storage.local.get(["settings", "whitelist", "userCos"]);
   const blob = new Blob([JSON.stringify({ app: "samurai-ad-blocker", version: 1, ...d }, null, 2)],
     { type: "application/json" });
-  const a = el("a", { href: URL.createObjectURL(blob), download: "samurai-ad-blocker-instellingen.json" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: "samurai-ad-blocker-settings.json" });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
@@ -142,12 +179,13 @@ $("importFile").onchange = async (e) => {
   if (!f) return;
   try {
     const j = JSON.parse(await f.text());
-    if (j.app !== "samurai-ad-blocker") throw new Error("Geen geldig back-upbestand");
+    if (j.app !== "samurai-ad-blocker") throw new Error(t("optImportInvalid"));
     const out = {};
     if (j.settings && typeof j.settings === "object") {
       const s = {};
       for (const k of BOOLS) if (typeof j.settings[k] === "boolean") s[k] = j.settings[k];
       if ([1, 2, 3, 7].includes(j.settings.updateDays)) s.updateDays = j.settings.updateDays;
+      if (j.settings.language === "auto" || LANG_NAMES[j.settings.language]) s.language = j.settings.language;
       if (typeof j.settings.customFilters === "string") s.customFilters = j.settings.customFilters.slice(0, 500000);
       if (Array.isArray(j.settings.customUrls)) s.customUrls = j.settings.customUrls.filter((u) => /^https:\/\/\S+$/.test(u)).slice(0, 20);
       if (j.settings.lists && typeof j.settings.lists === "object") {
@@ -168,15 +206,20 @@ $("importFile").onchange = async (e) => {
     }
     await chrome.storage.local.set(out);
     await chrome.runtime.sendMessage({ type: "settingsChanged", relist: true });
+    await initI18n();
+    num = (n) => Number(n || 0).toLocaleString(dateLocale());
+    applyI18n();
     await render();
-    const m = $("saved");
-    m.textContent = "Geïmporteerd ✔";
-    m.hidden = false;
-    setTimeout(() => (m.hidden = true), 4000);
+    flash(t("optImported"));
   } catch (err) {
-    alert("Importeren mislukt: " + err.message);
+    alert(t("optImportFailed", err.message));
   }
   e.target.value = "";
 };
 
-render();
+(async () => {
+  await initI18n();
+  num = (n) => Number(n || 0).toLocaleString(dateLocale());
+  applyI18n();
+  await render();
+})();

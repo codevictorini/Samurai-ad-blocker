@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <link rel="stylesheet" href="popup.css">
@@ -9,24 +9,24 @@
   <header>
     <img src="icons/icon48.png" width="32" height="32" alt="">
     <h1>Samurai Ad Blocker</h1>
-    <a href="#" id="openOptions" title="Opties">⚙</a>
+    <a href="#" id="openOptions" data-i18n-title="popupOptions" title="Options">⚙</a>
   </header>
 
   <section class="stat">
     <div class="stat-main">
       <div id="count" class="count">0</div>
-      <div class="label">op deze pagina</div>
+      <div class="label" data-i18n="popupOnPage">on this page</div>
     </div>
     <div class="stat-side">
-      <div><b id="today">0</b> <span class="label">vandaag</span></div>
-      <div><b id="total">0</b> <span class="label">totaal</span></div>
+      <div><b id="today">0</b> <span class="label" data-i18n="popupToday">today</span></div>
+      <div><b id="total">0</b> <span class="label" data-i18n="popupTotal">total</span></div>
     </div>
   </section>
 
   <section class="row">
     <div>
-      <strong>Adblocker</strong>
-      <div class="sub" id="globalStatus">Aan</div>
+      <strong data-i18n="popupAdBlocker">Ad blocker</strong>
+      <div class="sub" id="globalStatus">On</div>
     </div>
     <label class="switch">
       <input type="checkbox" id="globalToggle">
@@ -36,8 +36,8 @@
 
   <section class="row">
     <div>
-      <strong id="siteName">Deze site</strong>
-      <div class="sub" id="siteStatus">Geblokkeerd</div>
+      <strong id="siteName" data-i18n="popupThisSite">This site</strong>
+      <div class="sub" id="siteStatus">Blocking</div>
     </div>
     <label class="switch">
       <input type="checkbox" id="siteToggle">
@@ -46,19 +46,25 @@
   </section>
 
   <section class="actions">
-    <button id="pick" class="secondary">Element blokkeren</button>
-    <button id="pause" class="secondary">Pauzeer 15 min</button>
+    <button id="pick" class="secondary" data-i18n="popupPick">Block element</button>
+    <button id="pause" class="secondary" data-i18n="popupPause">Pause 15 min</button>
   </section>
 
   <section class="lists">
-    <div class="sub" id="listStatus">Filterlijsten: laden…</div>
-    <button id="update" class="secondary">Filterlijsten nu bijwerken</button>
+    <div class="sub" id="listStatus" data-i18n="statusLoading">Filter lists: loading…</div>
+    <button id="update" class="secondary" data-i18n="popupUpdate">Update filter lists now</button>
   </section>
 
   <footer>
-    <button id="reload">Pagina herladen</button>
+    <button id="reload" data-i18n="popupReload">Reload page</button>
   </footer>
 
+  <script src="i18n.js"></script>
+  <script src="i18n/en.js"></script>
+  <script src="i18n/nl.js"></script>
+  <script src="i18n/de.js"></script>
+  <script src="i18n/fr.js"></script>
+  <script src="i18n/es.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

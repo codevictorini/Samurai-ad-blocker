@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "Samurai Ad Blocker"
+  },
+  "extDescription": {
+    "message": "Fast ad blocker: blocks ads, trackers, pop-ups and YouTube ads. With custom filters, an element picker and many options."
+  },
+  "cmdToggleSite": {
+    "message": "Toggle the ad blocker on this site"
+  }
+}

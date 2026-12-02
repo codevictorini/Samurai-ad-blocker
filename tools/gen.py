@@ -40,7 +40,7 @@ TYPES = ["script", "image", "sub_frame", "xmlhttprequest", "ping",
 
 rules = []
 rid = 1
-# Domeinregels, in blokken van 50 domeinen
+# Domain rules, in blocks of 50 domains
 for i in range(0, len(AD_DOMAINS), 50):
     rules.append({
         "id": rid, "priority": 1,
@@ -49,7 +49,7 @@ for i in range(0, len(AD_DOMAINS), 50):
     })
     rid += 1
 
-# URL-patroonregels (specifiek genoeg om false positives te vermijden)
+# URL pattern rules (specific enough to avoid false positives)
 URL_FILTERS = [
     "||youtube.com/pagead/",
     "||youtube.com/api/stats/ads",
@@ -91,5 +91,5 @@ for f in URL_FILTERS:
 
 with open(f"{OUT}/rules/ads.json", "w") as fh:
     json.dump(rules, fh, indent=1)
-print("regels:", len(rules), "domeinen:", len(AD_DOMAINS))
-# Iconen staan in branding/ en icons/ (niet meer gegenereerd).
+print("rules:", len(rules), "domains:", len(AD_DOMAINS))
+# Icons live in branding/ and icons/ (no longer generated here).

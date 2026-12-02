@@ -1,5 +1,5 @@
-// Draait in de pagina zelf (MAIN world) op YouTube:
-// verwijdert advertentiegegevens uit de spelerdata voordat de speler ze ziet.
+// Runs inside the page itself (MAIN world) on YouTube:
+// removes ad data from the player data before the player sees it.
 (() => {
   const prune = (o, depth) => {
     try {

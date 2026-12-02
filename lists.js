@@ -1,46 +1,47 @@
-// lists.js - filterlijsten downloaden en omzetten naar declarativeNetRequest-regels
-// + cosmetische (element-verberg) regels. Werkt in de service worker, op de opties-pagina en in Node (tests).
+// lists.js - downloads filter lists and converts them into declarativeNetRequest rules
+// plus cosmetic (element-hiding) rules. Works in the service worker, on the options page and in Node (tests).
 
 const FILTER_LISTS = [
-  { id: "unbreak", name: "uBlock uitzonderingen (voorkomt kapotte sites)", def: true,
+  { id: "unbreak", name: "uBlock exceptions (prevents broken sites)", def: true,
     url: "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/unbreak.txt" },
-  { id: "easylist", name: "EasyList (advertenties)", def: true,
+  { id: "easylist", name: "EasyList (ads)", def: true,
     url: "https://easylist.to/easylist/easylist.txt" },
-  { id: "ubo", name: "uBlock filters (advertenties)", def: true,
+  { id: "ubo", name: "uBlock filters (ads)", def: true,
     url: "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters.txt" },
   { id: "easyprivacy", name: "EasyPrivacy (trackers)", def: true,
     url: "https://easylist.to/easylist/easyprivacy.txt" },
   { id: "ubopriv", name: "uBlock privacy (trackers)", def: true,
     url: "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/privacy.txt" },
-  { id: "badware", name: "uBlock badware (malware en phishing)", def: true,
+  { id: "badware", name: "uBlock badware (malware and phishing)", def: true,
     url: "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/badware.txt" },
-  { id: "dutch", name: "EasyList Nederland/België", def: true,
+  { id: "dutch", name: "EasyList Dutch/Belgian", def: true,
     url: "https://easylist-downloads.adblockplus.org/easylistdutch.txt" },
-  { id: "lowe", name: "Peter Lowe's adserverlijst", def: true,
+  { id: "lowe", name: "Peter Lowe's ad server list", def: true,
     url: "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblockplus&showintro=0&mimetype=plaintext" },
-  { id: "annoyances", name: "Fanboy Annoyances (cookiemeldingen, irritante pop-ups)", def: false,
+  { id: "annoyances", name: "Fanboy Annoyances (cookie notices, annoying pop-ups)", def: false,
     url: "https://easylist.to/easylist/fanboy-annoyance.txt" },
-  { id: "social", name: "Fanboy Social (deel- en volgknoppen)", def: false,
+  { id: "social", name: "Fanboy Social (share and follow buttons)", def: false,
     url: "https://easylist.to/easylist/fanboy-social.txt" }
 ];
 
 const DEFAULT_SETTINGS = {
-  popups: true,        // pop-ups zonder klik blokkeren
-  youtube: true,       // YouTube-advertenties blokkeren
-  cosmetic: true,      // advertentie-elementen verbergen
-  stripParams: true,   // volgparameters (utm_, fbclid, gclid...) uit links halen
-  badge: true,         // teller op het icoon
-  autoUpdate: true,    // filterlijsten automatisch downloaden (uit = alleen ingebouwde lijsten)
-  updateDays: 3,       // filterlijsten verversen om de n dagen
-  customUrls: [],      // eigen lijst-URL's
-  customFilters: "",   // eigen filters (ABP-syntax)
-  lists: {}            // per lijst aan/uit (anders standaardwaarde)
+  language: "auto",    // "auto" = browser language (falls back to English), or a language code
+  popups: true,        // block pop-ups opened without a click
+  youtube: true,       // block YouTube ads
+  cosmetic: true,      // hide ad elements
+  stripParams: true,   // strip tracking parameters (utm_, fbclid, gclid...) from links
+  badge: true,         // counter on the icon
+  autoUpdate: true,    // download filter lists automatically (off = built-in lists only)
+  updateDays: 3,       // refresh filter lists every n days
+  customUrls: [],      // custom list URLs
+  customFilters: "",   // custom filters (ABP syntax)
+  lists: {}            // per-list on/off (otherwise the default)
 };
 
-const MAX_RULES = 25000;   // Chrome staat 30.000 dynamische regels toe
-const FIRST_ID = 100;      // ids < 100 zijn gereserveerd (whitelist, pauze, parameters)
-const BUCKETS = 64;        // cosmetische regels per domein verdeeld in emmers
-const DOMAIN_GROUP = 300;  // domeinen per gegroepeerde regel
+const MAX_RULES = 25000;   // Chrome allows 30,000 dynamic rules
+const FIRST_ID = 100;      // ids < 100 are reserved (whitelist, pause, parameters)
+const BUCKETS = 64;        // cosmetic rules per domain are spread over buckets
+const DOMAIN_GROUP = 300;  // domains per grouped rule
 
 const ALL_TYPES = ["script", "image", "stylesheet", "font", "object", "xmlhttprequest",
   "sub_frame", "ping", "media", "websocket", "other"];
@@ -64,7 +65,7 @@ async function getSettings() {
   return s;
 }
 
-// ---------- Netwerkfilters (ABP-syntax) ----------
+// ---------- Network filters (ABP syntax) ----------
 const RE_COSM = /#[@?$%]?#/;
 const RE_OPTS = /^[\w\-,~=|.*:]+$/;
 const RE_REGEXISH = /[\\()[\]{}+?|]/;
@@ -77,7 +78,7 @@ function parseNetworkFilter(raw) {
   if (!line) return null;
   const c0 = line.charCodeAt(0);
   if (c0 === 33 /* ! */ || c0 === 91 /* [ */) return null;
-  if (RE_COSM.test(line) || line.includes("$$")) return null;
+  if (RE_COSM.test(line) || line.includes("$$")) return null; // cosmetic / HTML filters
 
   let allow = false;
   if (line.startsWith("@@")) { allow = true; line = line.slice(2); }
@@ -111,7 +112,7 @@ function parseNetworkFilter(raw) {
       else if (k === "first-party" || k === "1p") party = n ? "thirdParty" : "firstParty";
       else if (k === "match-case") matchCase = true;
       else if (k === "important") important = true;
-      else if (k === "all") { /* geen beperking */ }
+      else if (k === "all") { /* no restriction */ }
       else if (k === "domain") {
         for (let d of v.split("|")) {
           d = d.trim().toLowerCase();
@@ -147,7 +148,7 @@ function parseNetworkFilter(raw) {
   return { allow, important, pattern, domainOnly, types, party, init, exInit, matchCase };
 }
 
-// ---------- Cosmetische filters ----------
+// ---------- Cosmetic filters ----------
 const BAD_SEL = /:-abp-|:has-text|:xpath|:matches-|:contains\(|:-ext-|:upward|:remove\(|:style\(|:nth-ancestor|:watch-attr|:min-text|:others|\+js|[{}]/;
 
 function parseCosmetic(raw, gen, dom) {
@@ -171,7 +172,7 @@ function parseCosmetic(raw, gen, dom) {
   }
 }
 
-// ---------- Alles bouwen ----------
+// ---------- Build everything ----------
 function buildFromText(text) {
   const groups = new Map();
   const singles = [];
@@ -202,7 +203,7 @@ function buildFromText(text) {
     if (raw.indexOf("##") >= 0) parseCosmetic(raw, gen, dom);
   }
 
-  // Uitzonderingen eerst, zodat die nooit door de limiet sneuvelen
+  // Exceptions first, so they never get cut by the limit
   singles.sort((a, b) => (b.allow ? 1 : 0) - (a.allow ? 1 : 0));
 
   const rules = [];
@@ -246,7 +247,7 @@ function buildFromText(text) {
   return { rules, dropped, generic: [...gen], buckets, genericCount: gen.size, domainCount: domCount };
 }
 
-// ---------- Chrome-specifiek ----------
+// ---------- Chrome-specific ----------
 async function safeAddRules(rules) {
   let ok = 0;
   const dnr = chrome.declarativeNetRequest;
@@ -257,7 +258,7 @@ async function safeAddRules(rules) {
       ok += chunk.length;
     } catch (e) {
       if (/exceed|limit/i.test(String(e && e.message))) return;
-      if (chunk.length === 1) return; // ongeldige regel: overslaan
+      if (chunk.length === 1) return; // invalid rule: skip it
       const m = chunk.length >> 1;
       await tryAdd(chunk.slice(0, m));
       await tryAdd(chunk.slice(m));
@@ -279,7 +280,7 @@ async function updateFilterLists() {
       if (typeof u === "string" && /^https:\/\/\S+$/.test(u)) wanted.push({ name: u, url: u });
     }
 
-    // Alles tegelijk downloaden
+    // Download everything in parallel
     const results = await Promise.all(wanted.map(async (l) => {
       try {
         const r = await fetch(l.url, { cache: "no-store" });
@@ -294,7 +295,7 @@ async function updateFilterLists() {
     if (settings.customFilters) texts.unshift(settings.customFilters);
 
     if (!texts.length) {
-      const status = { ok: false, time: Date.now(), error: "Geen enkele lijst kon worden gedownload.", failed };
+      const status = { ok: false, time: Date.now(), error: "no_lists", failed };
       await chrome.storage.local.set({ listStatus: status });
       return status;
     }

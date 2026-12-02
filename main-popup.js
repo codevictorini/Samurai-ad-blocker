@@ -1,4 +1,4 @@
-// Draait in de pagina zelf (MAIN world): blokkeert pop-ups/pop-unders zonder gebruikersactie.
+// Runs inside the page itself (MAIN world): blocks pop-ups/pop-unders without a user gesture.
 (() => {
   try {
     const orig = window.open;

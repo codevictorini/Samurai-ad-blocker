@@ -1,7 +1,12 @@
-// Element-kiezer: klik op een element op de pagina om het voortaan te verbergen.
+// Element picker: click an element on the page to hide it from now on.
+// UI strings are provided by the background script in window.__samuraiStrings.
 (() => {
   if (window.__samuraiPicker) { window.__samuraiPicker.start(); return; }
 
+  const S = window.__samuraiStrings || {
+    hint: "Click the element you want to block (Esc = stop)", block: "Block", parent: "Parent",
+    cancel: "Cancel", info1: "{0}  (1 element)", infoN: "{0}  ({1} elements)"
+  };
   const UI = "__samurai_picker_ui";
   let target = null, locked = false, active = false;
 
@@ -22,9 +27,9 @@
     b.style.cssText = `background:${bg};color:#fff;border:0;border-radius:6px;padding:5px 10px;cursor:pointer;font:inherit;`;
     return b;
   };
-  const bBlock = mkBtn("Blokkeer", "#D7263D");
-  const bParent = mkBtn("Bovenliggend", "#5A4F42");
-  const bCancel = mkBtn("Annuleer", "#3a3a3a");
+  const bBlock = mkBtn(S.block, "#D7263D");
+  const bParent = mkBtn(S.parent, "#5A4F42");
+  const bCancel = mkBtn(S.cancel, "#3a3a3a");
   bar.append(msg, bBlock, bParent, bCancel);
 
   const simpleId = (id) => /^[A-Za-z][\w-]*$/.test(id) && !/\d{3,}/.test(id);
@@ -72,7 +77,7 @@
     const sel = selectorFor(target);
     let n = 0;
     try { n = document.querySelectorAll(sel).length; } catch (e) {}
-    msg.textContent = `${sel}  (${n} element${n === 1 ? "" : "en"})`;
+    msg.textContent = n === 1 ? S.info1.replace("{0}", sel) : S.infoN.replace("{0}", sel).replace("{1}", n);
     setButtons(true);
   }
 
@@ -102,7 +107,7 @@
   function start() {
     if (active) return;
     active = true; locked = false; target = null;
-    msg.textContent = "Klik op het element dat je wilt blokkeren (Esc = stoppen)";
+    msg.textContent = S.hint;
     setButtons(false);
     document.documentElement.append(hl, bar);
     document.addEventListener("mousemove", onMove, true);

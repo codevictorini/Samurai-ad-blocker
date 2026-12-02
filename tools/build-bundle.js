@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Bakt de filterlijsten in het extensiepakket, zodat de extensie volledig op zichzelf werkt
-// (zonder downloads tijdens het gebruik).
+// Bakes the filter lists into the extension package, so the extension works fully on its own
+// (no downloads while using it).
 //
-//   node tools/build-bundle.js                 downloadt de standaardlijsten (internet nodig, Node 18+)
-//   node tools/build-bundle.js --dir lijsten/  leest alle .txt-bestanden uit een map
-//   node tools/build-bundle.js --out /pad      schrijft naar een andere extensiemap
+//   node tools/build-bundle.js                 downloads the default lists (needs internet, Node 18+)
+//   node tools/build-bundle.js --dir lists/    reads all .txt files from a folder
+//   node tools/build-bundle.js --out /path     writes to a different extension folder
 //
-// Schrijft: rules/bundled.json (statische netwerkregels), data/cosmetic.json, data/bundle-info.json
+// Writes: rules/bundled.json (static network rules), data/cosmetic.json, data/bundle-info.json
 const fs = require("fs");
 const path = require("path");
 const L = require("../lists.js");
@@ -38,10 +38,10 @@ const L = require("../lists.js");
     }));
     for (const r of results) {
       if (r.text) { texts.push(r.text); used.push(r.name); console.log("OK      ", r.name); }
-      else { failed.push(r.name); console.log("MISLUKT ", r.name, "-", r.error); }
+      else { failed.push(r.name); console.log("FAILED ", r.name, "-", r.error); }
     }
   }
-  if (!texts.length) { console.error("Geen enkele lijst beschikbaar."); process.exit(1); }
+  if (!texts.length) { console.error("No list available."); process.exit(1); }
 
   const built = L.buildFromText(texts.join("\n"));
   fs.mkdirSync(path.join(out, "rules"), { recursive: true });
@@ -54,6 +54,6 @@ const L = require("../lists.js");
     generic: built.genericCount, domains: built.domainCount, lists: used, failed
   };
   fs.writeFileSync(path.join(out, "data", "bundle-info.json"), JSON.stringify(info));
-  console.log(`Klaar: ${info.rules} netwerkregels, ${info.generic} algemene en ${info.domains} domein-verbergregels uit ${used.length} lijst(en).`);
-  if (info.dropped) console.log(`${info.dropped} regels pasten niet binnen de Chrome-limiet.`);
+  console.log(`Done: ${info.rules} network rules, ${info.generic} generic and ${info.domains} per-domain hiding rules from ${used.length} list(s).`);
+  if (info.dropped) console.log(`${info.dropped} rules did not fit within the Chrome limit.`);
 })();

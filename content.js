@@ -1,4 +1,4 @@
-// Cosmetisch filteren: verbergt advertentie-elementen (ingebouwd + EasyList + eigen selectors).
+// Cosmetic filtering: hides ad elements (built-in + EasyList + your own selectors).
 (async () => {
   const BUCKETS = 64;
   const bucketOf = (host) => {
@@ -12,7 +12,7 @@
   const parts = host.split(".");
   const hosts = [];
   for (let i = 0; i <= parts.length - 2; i++) hosts.push(parts.slice(i).join("."));
-  if (!hosts.length) hosts.push(host); // hosts met één label (localhost, intranet)
+  if (!hosts.length) hosts.push(host); // single-label hosts (localhost, intranet)
   const bucketKeys = [...new Set(hosts.map((h) => "cosD" + bucketOf(h)))];
 
   let data;
@@ -51,13 +51,13 @@
     }
   }
 
-  // Alles in één stylesheet-tekst: de browser slaat ongeldige regels individueel over.
-  // Groepjes van 8 selectors, zodat één foutieve selector weinig meeneemt.
+  // Everything goes into one stylesheet text: the browser skips invalid rules individually.
+  // Groups of 8 selectors, so a single bad selector takes few others with it.
   const RULE = "{display:none!important;visibility:hidden!important}";
   let css = "";
   for (let i = 0; i < selectors.length; i += 8) css += selectors.slice(i, i + 8).join(",") + RULE + "\n";
 
-  // Eigen, met de element-kiezer gemaakte selectors: elk als apart voorschrift
+  // Your own selectors made with the element picker: each as a separate rule
   const userCos = data.userCos || {};
   for (const h of hosts) {
     for (const s of userCos[h] || []) if (!/[{}]/.test(s)) css += s + RULE + "\n";

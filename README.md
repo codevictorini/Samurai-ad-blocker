@@ -2,43 +2,49 @@
 
 # Samurai Ad Blocker
 
-Snelle adblocker-extensie (Manifest V3) voor Chrome, Edge en Brave.
+Fast ad blocker extension (Manifest V3) for Chrome, Edge and Brave. English is the official language; the interface is also available in Dutch, German, French and Spanish.
 
-## Installeren
-1. Open `chrome://extensions` en zet **Ontwikkelaarsmodus** aan.
-2. Klik **Uitgepakte extensie laden** en kies deze map.
-3. De filterlijsten worden na een paar minuten automatisch gedownload (of klik in de popup op *Filterlijsten nu bijwerken*).
+## Install
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and choose this folder.
+3. The filter lists are downloaded automatically after a few minutes (or click *Update filter lists now* in the popup).
 
-## Volledig op zichzelf
-De extensie hangt van **geen enkele andere extensie** af en laadt geen externe code. Alles draait lokaal:
-- `rules/ads.json` zit altijd in het pakket (basisset, werkt direct en offline).
-- **Ingebouwde lijsten:** `node tools/build-bundle.js` (internet nodig, Node 18+) bakt EasyList, uBlock, EasyPrivacy enz. in `rules/bundled.json` en `data/`. De extensie gebruikt die zonder ooit iets te downloaden.
-- Zet in de opties **Filterlijsten automatisch downloaden** uit: dan maakt de extensie geen enkele verbinding met lijstsites.
+## Languages
+The interface follows your browser language and falls back to English. Choose a language yourself under **Options → Language**: English, Nederlands, Deutsch, Français, Español.
 
-## Functies
-- **Netwerkblokkering** via `declarativeNetRequest` (native, geen vertraging van het laden): EasyList, uBlock filters, EasyPrivacy, uBlock privacy, uBlock badware, EasyList Nederland/België, Peter Lowe en uBlock-uitzonderingen. Optioneel: Fanboy Annoyances (cookiemeldingen) en Social.
-- **Elementen verbergen** (cosmetische filters) met per-domein opzoeken, zodat een pagina alleen de selectors laadt die nodig zijn.
-- **YouTube-advertenties**: advertentiedata wordt uit de spelerrespons gehaald; resterende advertenties worden gebeurtenisgestuurd overgeslagen.
-- **Pop-ups blokkeren** zonder gebruikersactie.
-- **Volgparameters verwijderen** (`utm_*`, `fbclid`, `gclid`, ...) uit adressen.
-- **Element-kiezer**: klik op een element om het voortaan te verbergen (popup of rechtermuisknopmenu).
-- **Eigen filters en eigen lijst-URL's** in Adblock Plus-syntax.
-- **Pauzeren**: per site, globaal, of tijdelijk 15 minuten. Sneltoets `Alt+Shift+S` voor de huidige site.
-- **Statistieken** (vandaag, 30 dagen, totaal), **back-up/import** van instellingen en een volledige **opties-pagina**.
+To add a language: copy `i18n/en.js` to `i18n/<code>.js`, translate the values, add the code to `LANG_NAMES` in `i18n.js`, add a `_locales/<code>/messages.json` (name and description for the browser UI), and add the script to `popup.html`, `options.html` and the `importScripts` line in `background.js`.
 
-## Bestanden
-| Bestand | Rol |
+## Fully standalone
+The extension does not depend on any other extension and loads no remote code. Everything runs locally:
+- `rules/ads.json` is always in the package (basic set, works immediately and offline).
+- **Built-in lists:** `node tools/build-bundle.js` (needs internet, Node 18+) bakes EasyList, uBlock, EasyPrivacy and more into `rules/bundled.json` and `data/`. The extension then uses them without ever downloading anything.
+- Turn off **Download filter lists automatically** in the options and the extension makes no connection to any list site at all.
+
+## Features
+- **Network blocking** via `declarativeNetRequest` (native, no page-load slowdown): EasyList, uBlock filters, EasyPrivacy, uBlock privacy, uBlock badware, EasyList Dutch/Belgian, Peter Lowe and uBlock exceptions. Optional: Fanboy Annoyances (cookie notices) and Social.
+- **Element hiding** (cosmetic filters) with per-domain lookup, so a page only loads the selectors it needs.
+- **YouTube ads:** ad data is removed from the player response; remaining ads are skipped event-driven.
+- **Pop-up blocking** for windows opened without a user gesture.
+- **Tracking parameter removal** (`utm_*`, `fbclid`, `gclid`, ...) from addresses.
+- **Element picker:** click an element to hide it from now on (popup or right-click menu).
+- **Custom filters and custom list URLs** in Adblock Plus syntax.
+- **Pausing:** per site, globally, or temporarily for 15 minutes. Shortcut `Alt+Shift+S` for the current site.
+- **Statistics** (today, 30 days, total), **backup/import** of settings and a full **options page**.
+
+## Files
+| File | Role |
 |---|---|
-| `rules/ads.json` | ingebouwde basisregels (direct actief, ook offline) |
-| `rules/bundled.json`, `data/` | ingebakken filterlijsten (gemaakt met `tools/build-bundle.js`) |
-| `lists.js` | lijsten downloaden en omzetten naar DNR- en verbergregels |
-| `background.js` | regels, pauze, alarmen, statistieken, menu en sneltoets |
-| `content.js` | verbergt elementen (ingebouwd + lijsten + eigen) |
-| `main-popup.js`, `main-yt.js`, `youtube.js` | pop-upblokkering en YouTube |
-| `picker.js` | element-kiezer |
-| `popup.*`, `options.*` | gebruikersinterface |
+| `rules/ads.json` | built-in basic rules (active immediately, also offline) |
+| `rules/bundled.json`, `data/` | baked-in filter lists (made with `tools/build-bundle.js`) |
+| `lists.js` | downloads lists and converts them into DNR and hiding rules |
+| `background.js` | rules, pause, alarms, statistics, menu and shortcut |
+| `content.js` | hides elements (built-in + lists + your own) |
+| `main-popup.js`, `main-yt.js`, `youtube.js` | pop-up blocking and YouTube |
+| `picker.js` | element picker |
+| `i18n.js`, `i18n/*.js`, `_locales/` | translations |
+| `popup.*`, `options.*` | user interface |
 
-## Ontwikkelen
-- `python3 tools/gen.py` genereert `rules/ads.json` opnieuw.
-- `node tools/test.js` test de filterparser.
-- Beperking: Chrome staat maximaal 30.000 dynamische regels toe; er worden er 25.000 gebruikt. Domeinregels worden gegroepeerd, zodat bijna alles past.
+## Development
+- `python3 tools/gen.py` regenerates `rules/ads.json`.
+- `node tools/test.js` tests the filter parser.
+- Limitation: Chrome allows at most 30,000 dynamic rules; 25,000 are used. Domain rules are grouped, so almost everything fits.

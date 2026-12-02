@@ -1,5 +1,5 @@
 // Samurai Ad Blocker - service worker
-importScripts("lists.js");
+importScripts("i18n.js", "i18n/en.js", "i18n/nl.js", "i18n/de.js", "i18n/fr.js", "i18n/es.js", "lists.js");
 
 const WHITELIST_RULE_ID = 1;
 const PAUSE_RULE_ID = 2;
@@ -26,7 +26,7 @@ async function getState() {
   };
 }
 
-// Scripts die in de pagina zelf draaien (MAIN world).
+// Scripts that run inside the page itself (MAIN world).
 async function syncMainScripts(active, whitelist, settings) {
   const ids = ["main-popup", "main-yt"];
   try {
@@ -34,7 +34,7 @@ async function syncMainScripts(active, whitelist, settings) {
     const stale = ids.filter((i) => have.includes(i));
     if (stale.length) await chrome.scripting.unregisterContentScripts({ ids: stale });
   } catch (e) {
-    console.warn("unregister mislukt", e);
+    console.warn("unregister failed", e);
   }
   if (!active) return;
   const exclude = whitelist.map((h) => `*://*.${h}/*`);
@@ -53,11 +53,13 @@ async function syncMainScripts(active, whitelist, settings) {
   try {
     await chrome.scripting.registerContentScripts(scripts);
   } catch (e) {
-    console.warn("registreren mislukt", e);
+    console.warn("register failed", e);
   }
 }
 
 async function applyAll() {
+  await initI18n();
+  refreshMenu();
   const settings = await getSettings();
   const st = await getState();
   const active = st.enabled && !st.paused;
@@ -93,12 +95,12 @@ async function applyAll() {
   try {
     await chrome.declarativeNetRequest.setExtensionActionOptions({ displayActionCountAsBadgeText: !!settings.badge });
     await chrome.action.setBadgeBackgroundColor({ color: "#D7263D" });
-    await chrome.action.setTitle({ title: active ? "Samurai Ad Blocker" : "Samurai Ad Blocker (gepauzeerd)" });
+    await chrome.action.setTitle({ title: active ? t("actionTitle") : t("actionTitlePaused") });
   } catch (e) {
-    console.warn("Badge-instellingen mislukt:", e);
+    console.warn("Badge settings failed:", e);
   }
 
-  // Alarmen: lijst-verversing en einde van pauze
+  // Alarms: list refresh and end of pause
   if (settings.autoUpdate) {
     const period = Math.max(1, Number(settings.updateDays) || 3) * 24 * 60;
     const alarm = await chrome.alarms.get("refresh-lists");
@@ -112,7 +114,7 @@ async function applyAll() {
   else chrome.alarms.clear("unpause");
 }
 
-// ---------- Statistieken ----------
+// ---------- Statistics ----------
 const counted = new Map();
 let statsChain = Promise.resolve();
 
@@ -147,7 +149,7 @@ chrome.webNavigation.onBeforeNavigate.addListener((d) => { if (d.frameId === 0) 
 chrome.webNavigation.onCommitted.addListener((d) => { if (d.frameId === 0) counted.delete(d.tabId); });
 chrome.tabs.onRemoved.addListener((id) => { bump(id).finally(() => counted.delete(id)); });
 
-// ---------- Acties ----------
+// ---------- Actions ----------
 async function setSiteAllowed(host, allowed) {
   host = normalizeHost(host);
   if (!host) return;
@@ -159,6 +161,15 @@ async function setSiteAllowed(host, allowed) {
 }
 
 async function startPicker(tabId) {
+  await initI18n();
+  // Translated strings for the picker, which runs inside the page (isolated world)
+  const strings = {
+    hint: t("pickerHint"), block: t("pickerBlock"), parent: t("pickerParent"), cancel: t("pickerCancel"),
+    info1: t("pickerInfo1", "{0}"), infoN: t("pickerInfoN", "{0}", "{1}")
+  };
+  await chrome.scripting.executeScript({
+    target: { tabId }, func: (s) => { window.__samuraiStrings = s; }, args: [strings]
+  });
   await chrome.scripting.executeScript({ target: { tabId }, files: ["picker.js"] });
 }
 
@@ -184,29 +195,28 @@ async function removeUserSelector(host, selector) {
 }
 
 // ---------- Events ----------
+function refreshMenu() {
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({ id: "pick", title: t("ctxPick"), contexts: ["all"] }, () => void chrome.runtime.lastError);
+  });
+}
+
 async function init(reason) {
-  if (reason === "install" || reason === "update") {
-    chrome.contextMenus.removeAll(() => {
-      chrome.contextMenus.create({
-        id: "pick", title: "Element blokkeren (Samurai Ad Blocker)", contexts: ["all"]
-      });
-    });
-  }
   await seedBundled();
   await applyAll();
   if (reason === "install" && (await getSettings()).autoUpdate) updateFilterLists();
 }
 
-// Ingebouwde lijsten (in het pakket, gemaakt met tools/build-bundle.js): geen internet nodig.
-// De netwerkregels zitten als statische ruleset in het pakket; hier laden we de verbergregels.
+// Built-in lists (shipped in the package, made with tools/build-bundle.js): no internet needed.
+// The network rules are a static ruleset in the package; here we load the hiding rules.
 async function seedBundled() {
   try {
     const { listStatus, bundleSeeded } = await chrome.storage.local.get(["listStatus", "bundleSeeded"]);
     const info = await (await fetch(chrome.runtime.getURL("data/bundle-info.json"))).json();
     if (!info || (!info.rules && !info.generic)) return;
     await chrome.storage.local.set({ bundleStatus: info });
-    if (listStatus && listStatus.ok) return;      // gedownloade (nieuwere) lijsten gaan voor
-    if (bundleSeeded === info.time) return;       // al geladen
+    if (listStatus && listStatus.ok) return;      // downloaded (newer) lists take precedence
+    if (bundleSeeded === info.time) return;       // already loaded
     const cos = await (await fetch(chrome.runtime.getURL("data/cosmetic.json"))).json();
     const oldKeys = [];
     for (let i = 0; i < BUCKETS; i++) oldKeys.push("cosD" + i);
@@ -215,7 +225,7 @@ async function seedBundled() {
     for (const b of Object.keys(cos.buckets || {})) toStore["cosD" + b] = cos.buckets[b];
     await chrome.storage.local.set(toStore);
   } catch (e) {
-    console.warn("Ingebouwde lijsten laden mislukt:", e);
+    console.warn("Loading built-in lists failed:", e);
   }
 }
 
@@ -282,7 +292,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         await startPicker(msg.tabId);
         return { ok: true };
       case "addUserSelector": {
-        // Host komt van het tabblad zelf, niet van het bericht
+        // The host comes from the tab itself, not from the message
         let host = "";
         try { host = new URL(sender.tab.url).hostname; } catch (e) {}
         await addUserSelector(host, msg.selector);

@@ -1,5 +1,5 @@
-// YouTube: sla resterende advertenties over en verberg advertentieblokken.
-// Gebeurtenisgestuurd (MutationObserver) in plaats van continu pollen: veel minder CPU.
+// YouTube: skip remaining ads and hide ad blocks.
+// Event-driven (MutationObserver) instead of constant polling: much less CPU.
 (async () => {
   let data;
   try {
@@ -43,7 +43,7 @@
       } catch (e) {}
     }
     document.querySelectorAll(skipSel).forEach((b) => b.click());
-    // Alleen zolang er een advertentie speelt, tikt er een korte timer mee
+    // A short timer only runs while an ad is playing
     if (!fallback) fallback = setInterval(handle, 250);
   }
 

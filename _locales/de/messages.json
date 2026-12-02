@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "Samurai Ad Blocker"
+  },
+  "extDescription": {
+    "message": "Schneller Werbeblocker: blockiert Werbung, Tracker, Pop-ups und YouTube-Werbung. Mit eigenen Filtern, Elementauswahl und vielen Optionen."
+  },
+  "cmdToggleSite": {
+    "message": "Werbeblocker auf dieser Website ein-/ausschalten"
+  }
+}

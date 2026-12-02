@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Samurai Ad Blocker – Opties</title>
+  <title>Samurai Ad Blocker – Options</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
@@ -11,74 +11,82 @@
     <img src="icons/icon128.png" width="56" height="56" alt="">
     <div>
       <h1>Samurai Ad Blocker</h1>
-      <p class="muted">Opties</p>
+      <p class="muted" data-i18n="optTitle">Options</p>
     </div>
-    <button id="save" class="primary">Opslaan</button>
+    <label class="lang"><span data-i18n="optLanguage">Language</span>
+      <select id="language"></select>
+    </label>
+    <button id="save" class="primary" data-i18n="optSave">Save</button>
   </header>
-  <p id="saved" class="saved" hidden>Opgeslagen ✔</p>
+  <p id="saved" class="saved" hidden></p>
 
   <main>
     <section>
-      <h2>Algemeen</h2>
-      <label class="opt"><input type="checkbox" id="cosmetic"> <span><b>Advertentie-elementen verbergen</b><small>Verbergt lege advertentievlakken en banners die na het blokkeren overblijven.</small></span></label>
-      <label class="opt"><input type="checkbox" id="popups"> <span><b>Pop-ups blokkeren</b><small>Blokkeert vensters die zonder klik openen.</small></span></label>
-      <label class="opt"><input type="checkbox" id="youtube"> <span><b>YouTube-advertenties blokkeren</b><small>Haalt advertentiegegevens weg en slaat resterende advertenties over.</small></span></label>
-      <label class="opt"><input type="checkbox" id="stripParams"> <span><b>Volgparameters uit links verwijderen</b><small>Haalt utm_*, fbclid, gclid en vergelijkbare parameters uit het adres.</small></span></label>
-      <label class="opt"><input type="checkbox" id="badge"> <span><b>Teller op het icoon tonen</b><small>Aantal geblokkeerde verzoeken op de huidige pagina.</small></span></label>
-      <p class="muted">Sneltoets om de adblocker op de huidige site te pauzeren: <b>Alt+Shift+S</b> (aanpasbaar via <code>chrome://extensions/shortcuts</code>).</p>
+      <h2 data-i18n="secGeneral">General</h2>
+      <label class="opt"><input type="checkbox" id="cosmetic"> <span><b data-i18n="optCosmetic"></b><small data-i18n="optCosmeticDesc"></small></span></label>
+      <label class="opt"><input type="checkbox" id="popups"> <span><b data-i18n="optPopups"></b><small data-i18n="optPopupsDesc"></small></span></label>
+      <label class="opt"><input type="checkbox" id="youtube"> <span><b data-i18n="optYoutube"></b><small data-i18n="optYoutubeDesc"></small></span></label>
+      <label class="opt"><input type="checkbox" id="stripParams"> <span><b data-i18n="optStrip"></b><small data-i18n="optStripDesc"></small></span></label>
+      <label class="opt"><input type="checkbox" id="badge"> <span><b data-i18n="optBadge"></b><small data-i18n="optBadgeDesc"></small></span></label>
+      <p class="muted" data-i18n-html="optShortcut"></p>
     </section>
 
     <section>
-      <h2>Filterlijsten</h2>
-      <label class="opt"><input type="checkbox" id="autoUpdate"> <span><b>Filterlijsten automatisch downloaden</b><small>Uit = de extensie gebruikt alleen de lijsten die in het pakket zitten en maakt geen verbinding met lijstsites (volledig op zichzelf).</small></span></label>
+      <h2 data-i18n="secLists">Filter lists</h2>
+      <label class="opt"><input type="checkbox" id="autoUpdate"> <span><b data-i18n="optAuto"></b><small data-i18n="optAutoDesc"></small></span></label>
       <p id="bundleStatus" class="muted"></p>
       <div id="lists"></div>
       <div class="row">
-        <label>Automatisch verversen om de
-          <select id="updateDays">
-            <option value="1">1 dag</option><option value="2">2 dagen</option>
-            <option value="3">3 dagen</option><option value="7">7 dagen</option>
-          </select>
+        <label><span data-i18n="optRefresh">Refresh automatically every</span>
+          <select id="updateDays"></select>
         </label>
-        <button id="updateNow">Nu bijwerken</button>
+        <button id="updateNow" data-i18n="optUpdateNow">Update now</button>
       </div>
       <p id="listStatus" class="muted"></p>
-      <h3>Eigen lijsten (https-adres, één per regel)</h3>
-      <textarea id="customUrls" rows="3" placeholder="https://voorbeeld.nl/mijn-lijst.txt"></textarea>
+      <h3 data-i18n="optCustomUrls">Custom lists</h3>
+      <textarea id="customUrls" rows="3" placeholder="https://example.com/my-list.txt"></textarea>
     </section>
 
     <section>
-      <h2>Eigen filters</h2>
-      <p class="muted">Schrijf je eigen regels in Adblock Plus-syntax, bijvoorbeeld <code>||ads.voorbeeld.nl^</code> of <code>voorbeeld.nl##.banner</code>. Ze worden meegenomen bij het bijwerken.</p>
+      <h2 data-i18n="secCustom">Custom filters</h2>
+      <p class="muted" data-i18n-html="optCustomHelp"></p>
       <textarea id="customFilters" rows="6" spellcheck="false"></textarea>
     </section>
 
     <section>
-      <h2>Uitgezette sites</h2>
+      <h2 data-i18n="secWhitelist">Disabled sites</h2>
       <div id="whitelist" class="items"></div>
     </section>
 
     <section>
-      <h2>Zelf verborgen elementen</h2>
+      <h2 data-i18n="secUserCos">Elements you hid</h2>
       <div id="userCos" class="items"></div>
     </section>
 
     <section>
-      <h2>Statistieken</h2>
-      <p>Vandaag: <b id="sToday">0</b> · Laatste 30 dagen: <b id="sMonth">0</b> · Totaal: <b id="sTotal">0</b></p>
-      <button id="resetStats">Statistieken wissen</button>
+      <h2 data-i18n="secStats">Statistics</h2>
+      <p><span data-i18n="statToday">Today</span>: <b id="sToday">0</b> ·
+         <span data-i18n="statMonth">Last 30 days</span>: <b id="sMonth">0</b> ·
+         <span data-i18n="statTotal">Total</span>: <b id="sTotal">0</b></p>
+      <button id="resetStats" data-i18n="optResetStats">Clear statistics</button>
     </section>
 
     <section>
-      <h2>Back-up</h2>
+      <h2 data-i18n="secBackup">Backup</h2>
       <div class="row">
-        <button id="export">Instellingen exporteren</button>
-        <button id="importBtn">Importeren…</button>
+        <button id="export" data-i18n="optExport">Export settings</button>
+        <button id="importBtn" data-i18n="optImport">Import…</button>
         <input type="file" id="importFile" accept="application/json" hidden>
       </div>
     </section>
   </main>
 
+  <script src="i18n.js"></script>
+  <script src="i18n/en.js"></script>
+  <script src="i18n/nl.js"></script>
+  <script src="i18n/de.js"></script>
+  <script src="i18n/fr.js"></script>
+  <script src="i18n/es.js"></script>
   <script src="lists.js"></script>
   <script src="options.js"></script>
 </body>
