@@ -123,7 +123,7 @@ async function main() {
 main();
 
 // Discord invite: put the invite link here once the server exists.
-const DISCORD_URL = "";
+const DISCORD_URL = "https://discord.gg/FQEDvvkNzM";
 document.getElementById("discordLink").addEventListener("click", (e) => {
   e.preventDefault();
   if (DISCORD_URL) chrome.tabs.create({ url: DISCORD_URL });

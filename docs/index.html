@@ -113,6 +113,7 @@ details[open] summary::after{content:"−"}
 details p{margin:12px 0 0;color:var(--muted)}
 summary::-webkit-details-marker{display:none}
 
+.members{font-family:var(--display);font-size:clamp(22px,3.4vw,32px);font-weight:700;line-height:1.25;max-width:30ch}
 .langs{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 .langs span{border:1px solid var(--line);padding:6px 14px;font-size:15px}
 
@@ -146,6 +147,7 @@ footer .brand{font-size:16px}
       <a href="#install">Install</a>
       <a href="#privacy">Privacy</a>
       <a href="#faq">FAQ</a>
+      <a href="#community">Discord</a>
       <a href="https://github.com/codevictorini/Samurai-ad-blocker">GitHub</a>
     </nav>
   </div>
@@ -291,6 +293,13 @@ footer .brand{font-size:16px}
     <details><summary>How do I report a problem or suggest a feature?</summary><p>Open an issue on the <a href="https://github.com/codevictorini/Samurai-ad-blocker/issues">GitHub issues page</a>.</p></details>
   </div>
 </section>
+<section id="community">
+  <div class="wrap">
+    <div class="sec-head"><span class="kanji" aria-hidden="true">七</span><h2>Community</h2></div>
+    <p class="members" id="members" aria-live="polite">Get help, share filters and tell us what to build next.</p>
+    <div class="cta"><a class="btn" href="https://discord.gg/FQEDvvkNzM">Join our Discord</a></div>
+  </div>
+</section>
 </main>
 
 <footer>
@@ -313,6 +322,16 @@ footer .brand{font-size:16px}
     demo.classList.toggle('blocked',on);
     log.textContent=on?'Blocker is on. 3 requests blocked, 3 ad slots removed.':'Blocker is off. 3 ad slots are visible.';
   });
+})();
+(function(){
+  var el=document.getElementById('members');
+  if(!el||!window.fetch)return;
+  fetch('https://discord.com/api/v9/invites/FQEDvvkNzM?with_counts=true').then(function(r){return r.json()}).then(function(d){
+    var n=d&&d.approximate_member_count;
+    if(!n)return;
+    var f=new Intl.NumberFormat('en').format(n);
+    el.textContent=n===1?'1 person is already in our Discord.':f+' people are already in our Discord.';
+  }).catch(function(){});
 })();
 </script>
 </body>

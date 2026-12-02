@@ -12,6 +12,7 @@ No account, no tracking, no other extension needed.
 <a href="#install">Install</a> ·
 <a href="#features">Features</a> ·
 <a href="https://codevictorini.github.io/Samurai-ad-blocker/privacy.html">Privacy policy</a> ·
+<a href="https://discord.gg/FQEDvvkNzM">Discord</a> ·
 <a href="https://github.com/codevictorini/Samurai-ad-blocker/issues">Report a problem</a>
 </p>
 
