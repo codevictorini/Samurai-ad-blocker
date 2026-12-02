@@ -2,7 +2,6 @@ import json, os, struct, zlib
 
 OUT = "."
 os.makedirs(f"{OUT}/rules", exist_ok=True)
-os.makedirs(f"{OUT}/icons", exist_ok=True)
 
 AD_DOMAINS = """
 doubleclick.net googlesyndication.com googleadservices.com adservice.google.com
@@ -93,39 +92,4 @@ for f in URL_FILTERS:
 with open(f"{OUT}/rules/ads.json", "w") as fh:
     json.dump(rules, fh, indent=1)
 print("regels:", len(rules), "domeinen:", len(AD_DOMAINS))
-
-
-# --- Iconen (pure Python PNG) ---
-def make_png(size):
-    cx = cy = (size - 1) / 2
-    r = size / 2 - 0.5
-    px = []
-    for y in range(size):
-        row = bytearray([0])
-        for x in range(size):
-            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
-            if d <= r - 0.7:
-                # witte balk (verbodsteken)
-                bar = abs(y - cy) < size * 0.09 and abs(x - cx) < size * 0.30
-                row += bytes((255, 255, 255, 255)) if bar else bytes((217, 48, 37, 255))
-            elif d <= r + 0.5:
-                a = int(255 * max(0, min(1, r + 0.5 - d)))
-                row += bytes((217, 48, 37, a))
-            else:
-                row += bytes((0, 0, 0, 0))
-        px.append(bytes(row))
-    raw = b"".join(px)
-
-    def chunk(t, data):
-        c = struct.pack(">I", len(data)) + t + data
-        return c + struct.pack(">I", zlib.crc32(t + data) & 0xFFFFFFFF)
-
-    return (b"\x89PNG\r\n\x1a\n"
-            + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 6, 0, 0, 0))
-            + chunk(b"IDAT", zlib.compress(raw, 9))
-            + chunk(b"IEND", b""))
-
-for s in (16, 32, 48, 128):
-    with open(f"{OUT}/icons/icon{s}.png", "wb") as fh:
-        fh.write(make_png(s))
-print("iconen klaar")
+# Iconen staan in branding/ en icons/ (niet meer gegenereerd).

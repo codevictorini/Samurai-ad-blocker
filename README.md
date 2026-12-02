@@ -1,4 +1,6 @@
-# Adblocker-extensie (Manifest V3)
+<p align="center"><img src="branding/logo.svg" width="160" alt="Samurai Ad Blocker"></p>
+
+# Samurai Ad Blocker
 
 Chrome/Edge/Brave-extensie die advertenties, trackers, pop-ups en YouTube-reclame blokkeert.
 
