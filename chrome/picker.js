@@ -123,7 +123,9 @@
     }
   };
   bBlock.onclick = () => {
+    if (!target || target === document.documentElement || target === document.body) return;
     const sel = selectorFor(target);
+    if (!sel) return;
     chrome.runtime.sendMessage({ type: "addUserSelector", selector: sel });
     const st = document.createElement("style");
     st.textContent = sel + "{display:none!important}";

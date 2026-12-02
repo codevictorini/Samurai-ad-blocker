@@ -89,8 +89,20 @@ async function main() {
       chrome.tabs.reload(tab.id);
     });
     $("pick").addEventListener("click", async () => {
-      await chrome.runtime.sendMessage({ type: "startPicker", tabId: tab.id });
-      window.close();
+      // Inject straight from the popup: the click is a user gesture, so this also works
+      // where the background script alone would lack access (activeTab).
+      try {
+        if (!(await chrome.permissions.contains({ origins: ["<all_urls>"] })) && !(await chrome.permissions.request({ origins: ["<all_urls>"] }))) return;
+        const strings = {
+          hint: t("pickerHint"), block: t("pickerBlock"), parent: t("pickerParent"), cancel: t("pickerCancel"),
+          info1: t("pickerInfo1", "{0}"), infoN: t("pickerInfoN", "{0}", "{1}")
+        };
+        await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: (s) => { window.__samuraiStrings = s; }, args: [strings] });
+        await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["picker.js"] });
+        window.close();
+      } catch (e) {
+        $("siteStatus").textContent = "Error: " + (e && e.message ? e.message : e);
+      }
     });
   }
 
