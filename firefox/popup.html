@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+  <title>Samurai Ad Blocker</title>
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" width="32" height="32" alt="">
+    <h1>Samurai Ad Blocker</h1>
+    <a href="#" id="openOptions" data-i18n-title="popupOptions" title="Options">⚙</a>
+  </header>
+
+  <section class="stat">
+    <div class="stat-main">
+      <div id="count" class="count">0</div>
+      <div class="label" data-i18n="popupOnPage">on this page</div>
+    </div>
+    <div class="stat-side">
+      <div><b id="today">0</b> <span class="label" data-i18n="popupToday">today</span></div>
+      <div><b id="total">0</b> <span class="label" data-i18n="popupTotal">total</span></div>
+    </div>
+  </section>
+
+  <section class="row">
+    <div>
+      <strong data-i18n="popupAdBlocker">Ad blocker</strong>
+      <div class="sub" id="globalStatus">On</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="globalToggle">
+      <span class="slider"></span>
+    </label>
+  </section>
+
+  <section class="row">
+    <div>
+      <strong id="siteName" data-i18n="popupThisSite">This site</strong>
+      <div class="sub" id="siteStatus">Blocking</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="siteToggle">
+      <span class="slider"></span>
+    </label>
+  </section>
+
+  <section class="actions">
+    <button id="pick" class="secondary" data-i18n="popupPick">Block element</button>
+    <button id="pause" class="secondary" data-i18n="popupPause">Pause 15 min</button>
+  </section>
+
+  <section class="lists">
+    <div class="sub" id="listStatus" data-i18n="statusLoading">Filter lists: loading…</div>
+    <button id="update" class="secondary" data-i18n="popupUpdate">Update filter lists now</button>
+  </section>
+
+  <footer>
+    <button id="reload" data-i18n="popupReload">Reload page</button>
+  <div class="links"><a href="https://codevictorini.github.io/Samurai-ad-blocker/" target="_blank" rel="noopener" data-i18n="linkWebsite">Website</a><a href="https://codevictorini.github.io/Samurai-ad-blocker/privacy.html" target="_blank" rel="noopener" data-i18n="linkPrivacy">Privacy policy</a><a href="https://github.com/codevictorini/Samurai-ad-blocker" target="_blank" rel="noopener" data-i18n="linkGithub">GitHub</a></div>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="i18n/en.js"></script>
+  <script src="i18n/nl.js"></script>
+  <script src="i18n/de.js"></script>
+  <script src="i18n/fr.js"></script>
+  <script src="i18n/es.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+:root {
+  --bg: #fff; --fg: #14110F; --muted: #5A4F42; --card: #F4EBDD; --line: #e6dccb;
+  --red: #D7263D; --gold: #C9A24B; --on: #188038; --btn: #14110F;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14110F; --fg: #F4EBDD; --muted: #b4a794; --card: #231e1a; --line: #332b25; --btn: #C9A24B; }
+}
+* { box-sizing: border-box; }
+body {
+  width: 320px; margin: 0; padding: 14px;
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--fg); background: var(--bg);
+}
+header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+h1 { font-size: 15px; margin: 0; flex: 1; }
+header a { color: var(--muted); text-decoration: none; font-size: 18px; }
+.stat {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px; background: var(--card); border-radius: 10px; margin-bottom: 8px;
+}
+.count { font-size: 34px; font-weight: 700; color: var(--red); line-height: 1; }
+.stat-side { text-align: right; font-size: 13px; }
+.label { font-size: 12px; color: var(--muted); }
+.row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 0; border-bottom: 1px solid var(--line);
+}
+.sub { font-size: 12px; color: var(--muted); }
+#siteName { word-break: break-all; }
+.switch { position: relative; width: 44px; height: 24px; flex: none; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; inset: 0; cursor: pointer; background: #9a9186; border-radius: 24px; transition: .2s; }
+.slider::before {
+  content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+  background: #fff; border-radius: 50%; transition: .2s;
+}
+input:checked + .slider { background: var(--on); }
+input:checked + .slider::before { transform: translateX(20px); }
+input:disabled + .slider { opacity: .5; cursor: not-allowed; }
+.actions { display: flex; gap: 8px; margin-top: 10px; }
+.lists { margin-top: 10px; }
+.lists .sub { margin-bottom: 6px; }
+footer { margin-top: 8px; }
+button {
+  width: 100%; padding: 8px; border: 0; border-radius: 8px;
+  background: var(--btn); color: var(--bg); font-size: 13px; cursor: pointer;
+}
+button.secondary { background: var(--card); color: var(--fg); }
+button.secondary:hover { filter: brightness(.95); }
+button:disabled { opacity: .6; cursor: wait; }
+
+.links { display: flex; gap: 14px; justify-content: center; margin-top: 10px; font-size: 12px; }
+.links a { color: var(--muted, inherit); opacity: .8; }
+.links a:hover { opacity: 1; }

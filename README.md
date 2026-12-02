@@ -6,7 +6,7 @@ Fast ad blocker extension (Manifest V3) for Chrome, Edge and Brave. English is t
 
 ## Install
 1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Click **Load unpacked** and choose this folder.
+2. Click **Load unpacked** and choose the `chrome/` folder.
 3. The filter lists are downloaded automatically after a few minutes (or click *Update filter lists now* in the popup).
 
 ## Languages
@@ -16,8 +16,8 @@ To add a language: copy `i18n/en.js` to `i18n/<code>.js`, translate the values, 
 
 ## Fully standalone
 The extension does not depend on any other extension and loads no remote code. Everything runs locally:
-- `rules/ads.json` is always in the package (basic set, works immediately and offline).
-- **Built-in lists:** `node tools/build-bundle.js` (needs internet, Node 18+) bakes EasyList, uBlock, EasyPrivacy and more into `rules/bundled.json` and `data/`. The extension then uses them without ever downloading anything.
+- `chrome/rules/ads.json` is always in the package (basic set, works immediately and offline).
+- **Built-in lists:** `node chrome/tools/build-bundle.js` (needs internet, Node 18+) bakes EasyList, uBlock, EasyPrivacy and more into `chrome/rules/bundled.json` and `chrome/data/`. The extension then uses them without ever downloading anything.
 - Turn off **Download filter lists automatically** in the options and the extension makes no connection to any list site at all.
 
 ## Features
@@ -34,8 +34,8 @@ The extension does not depend on any other extension and loads no remote code. E
 ## Files
 | File | Role |
 |---|---|
-| `rules/ads.json` | built-in basic rules (active immediately, also offline) |
-| `rules/bundled.json`, `data/` | baked-in filter lists (made with `tools/build-bundle.js`) |
+| `chrome/rules/ads.json` | built-in basic rules (active immediately, also offline) |
+| `chrome/rules/bundled.json`, `chrome/data/` | baked-in filter lists (made with `chrome/tools/build-bundle.js`) |
 | `lists.js` | downloads lists and converts them into DNR and hiding rules |
 | `background.js` | rules, pause, alarms, statistics, menu and shortcut |
 | `content.js` | hides elements (built-in + lists + your own) |
@@ -45,6 +45,16 @@ The extension does not depend on any other extension and loads no remote code. E
 | `popup.*`, `options.*` | user interface |
 
 ## Development
-- `python3 tools/gen.py` regenerates `rules/ads.json`.
-- `node tools/test.js` tests the filter parser.
+- `python3 chrome/tools/gen.py` regenerates `chrome/rules/ads.json`.
+- `node chrome/tools/test.js` tests the filter parser.
 - Limitation: Chrome allows at most 30,000 dynamic rules; 25,000 are used. Domain rules are grouped, so almost everything fits.
+
+## Repository layout
+
+| Folder | What it is |
+|---|---|
+| `chrome/` | The extension for Chrome, Edge and Brave (Manifest V3). Load this folder as an unpacked extension. |
+| `firefox/` | The same extension for Firefox 140 or newer. Not yet tested in a real Firefox. Load it from `about:debugging` > This Firefox > Load Temporary Add-on > `firefox/manifest.json`. After installing, press the button on the options page to allow access to all sites. |
+| `docs/` | The website (GitHub Pages) and the privacy policy. |
+| `store/` | Chrome Web Store texts, screenshots and promo tiles. |
+| `branding/` | Logo files. |

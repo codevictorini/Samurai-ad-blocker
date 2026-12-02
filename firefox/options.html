@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Samurai Ad Blocker – Options</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon128.png" width="56" height="56" alt="">
+    <div>
+      <h1>Samurai Ad Blocker</h1>
+      <p class="muted" data-i18n="optTitle">Options</p>
+    </div>
+    <label class="lang"><span data-i18n="optLanguage">Language</span>
+      <select id="language"></select>
+    </label>
+    <button id="save" class="primary" data-i18n="optSave">Save</button>
+  </header>
+  <p id="saved" class="saved" hidden></p>
+
+  <main>
+    <section id="hostAccess" hidden>
+      <h2 data-i18n="ffAccessTitle">Allow access to all sites</h2>
+      <p data-i18n="ffAccessText">Firefox needs your permission before the ad blocker can work on websites.</p>
+      <button id="grantAccess" data-i18n="ffAccessBtn">Allow access to all sites</button>
+    </section>
+
+    <section>
+      <h2 data-i18n="secGeneral">General</h2>
+      <label class="opt"><input type="checkbox" id="cosmetic"> <span><b data-i18n="optCosmetic"></b><small data-i18n="optCosmeticDesc"></small></span></label>
+      <label class="opt"><input type="checkbox" id="popups"> <span><b data-i18n="optPopups"></b><small data-i18n="optPopupsDesc"></small></span></label>
+      <label class="opt"><input type="checkbox" id="youtube"> <span><b data-i18n="optYoutube"></b><small data-i18n="optYoutubeDesc"></small></span></label>
+      <label class="opt"><input type="checkbox" id="stripParams"> <span><b data-i18n="optStrip"></b><small data-i18n="optStripDesc"></small></span></label>
+      <label class="opt"><input type="checkbox" id="badge"> <span><b data-i18n="optBadge"></b><small data-i18n="optBadgeDesc"></small></span></label>
+      <p class="muted" data-i18n-html="optShortcut"></p>
+    </section>
+
+    <section>
+      <h2 data-i18n="secLists">Filter lists</h2>
+      <label class="opt"><input type="checkbox" id="autoUpdate"> <span><b data-i18n="optAuto"></b><small data-i18n="optAutoDesc"></small></span></label>
+      <p id="bundleStatus" class="muted"></p>
+      <div id="lists"></div>
+      <div class="row">
+        <label><span data-i18n="optRefresh">Refresh automatically every</span>
+          <select id="updateDays"></select>
+        </label>
+        <button id="updateNow" data-i18n="optUpdateNow">Update now</button>
+      </div>
+      <p id="listStatus" class="muted"></p>
+      <h3 data-i18n="optCustomUrls">Custom lists</h3>
+      <textarea id="customUrls" rows="3" placeholder="https://example.com/my-list.txt"></textarea>
+    </section>
+
+    <section>
+      <h2 data-i18n="secCustom">Custom filters</h2>
+      <p class="muted" data-i18n-html="optCustomHelp"></p>
+      <textarea id="customFilters" rows="6" spellcheck="false"></textarea>
+    </section>
+
+    <section>
+      <h2 data-i18n="secWhitelist">Disabled sites</h2>
+      <div id="whitelist" class="items"></div>
+    </section>
+
+    <section>
+      <h2 data-i18n="secUserCos">Elements you hid</h2>
+      <div id="userCos" class="items"></div>
+    </section>
+
+    <section>
+      <h2 data-i18n="secStats">Statistics</h2>
+      <p><span data-i18n="statToday">Today</span>: <b id="sToday">0</b> ·
+         <span data-i18n="statMonth">Last 30 days</span>: <b id="sMonth">0</b> ·
+         <span data-i18n="statTotal">Total</span>: <b id="sTotal">0</b></p>
+      <button id="resetStats" data-i18n="optResetStats">Clear statistics</button>
+    </section>
+
+    <section>
+      <h2 data-i18n="secBackup">Backup</h2>
+      <div class="row">
+        <button id="export" data-i18n="optExport">Export settings</button>
+        <button id="importBtn" data-i18n="optImport">Import…</button>
+        <input type="file" id="importFile" accept="application/json" hidden>
+      </div>
+    </section>
+    <section>
+      <h2>Samurai Ad Blocker</h2>
+      <div class="links"><a href="https://codevictorini.github.io/Samurai-ad-blocker/" target="_blank" rel="noopener" data-i18n="linkWebsite">Website</a><a href="https://codevictorini.github.io/Samurai-ad-blocker/privacy.html" target="_blank" rel="noopener" data-i18n="linkPrivacy">Privacy policy</a><a href="https://github.com/codevictorini/Samurai-ad-blocker" target="_blank" rel="noopener" data-i18n="linkGithub">GitHub</a></div>
+    </section>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script src="i18n/en.js"></script>
+  <script src="i18n/nl.js"></script>
+  <script src="i18n/de.js"></script>
+  <script src="i18n/fr.js"></script>
+  <script src="i18n/es.js"></script>
+  <script src="lists.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
