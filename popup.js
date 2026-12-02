@@ -1,33 +1,26 @@
 const $ = (id) => document.getElementById(id);
 const normalizeHost = (h) => String(h || "").toLowerCase().replace(/^www\./, "");
-
-function isWhitelisted(host, whitelist) {
-  return whitelist.some((h) => host === h || host.endsWith("." + h));
-}
+const nl = (n) => Number(n || 0).toLocaleString("nl-BE");
+const isWhitelisted = (host, wl) => wl.some((h) => host === h || host.endsWith("." + h));
 
 function renderListStatus(s) {
   const el = $("listStatus");
-  if (!s) {
-    el.textContent = "Filterlijsten: nog niet gedownload (basisfilters actief)";
-    return;
-  }
-  if (!s.ok) {
-    el.textContent = "Bijwerken mislukt: " + (s.error || "onbekende fout");
-    return;
-  }
+  if (!s) { el.textContent = "Filterlijsten: nog niet gedownload (basisfilters actief)"; return; }
+  if (!s.ok) { el.textContent = "Bijwerken mislukt: " + (s.error || "onbekende fout"); return; }
   const d = new Date(s.time).toLocaleString("nl-BE", { dateStyle: "short", timeStyle: "short" });
-  let t = `${s.rules.toLocaleString("nl-BE")} netwerkregels, ${(s.generic + s.domains).toLocaleString("nl-BE")} verbergregels · ${d}`;
+  let t = `${nl(s.rules)} netwerkregels, ${nl(s.generic + s.domains)} verbergregels · ${d}`;
   if (s.failed && s.failed.length) t += ` (mislukt: ${s.failed.join(", ")})`;
   el.textContent = t;
 }
 
 async function main() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  const { enabled = true, whitelist = [], listStatus } = await chrome.storage.local.get([
-    "enabled",
-    "whitelist",
-    "listStatus"
-  ]);
+  const d = await chrome.storage.local.get(
+    ["enabled", "pausedUntil", "whitelist", "listStatus", "stats"]);
+  const enabled = d.enabled !== false;
+  const whitelist = d.whitelist || [];
+  const paused = (d.pausedUntil || 0) > Date.now();
+  const active = enabled && !paused;
 
   let host = "";
   try {
@@ -40,33 +33,50 @@ async function main() {
     $("count").textContent = text || "0";
   } catch (e) {}
 
-  renderListStatus(listStatus);
+  const stats = d.stats || { total: 0, days: {} };
+  $("total").textContent = nl(stats.total);
+  $("today").textContent = nl((stats.days || {})[new Date().toISOString().slice(0, 10)]);
 
-  $("globalToggle").checked = enabled;
-  $("globalStatus").textContent = enabled ? "Aan" : "Uit";
+  renderListStatus(d.listStatus);
+
+  $("globalToggle").checked = active;
+  $("globalStatus").textContent = paused
+    ? "Gepauzeerd tot " + new Date(d.pausedUntil).toLocaleTimeString("nl-BE", { timeStyle: "short" })
+    : enabled ? "Aan" : "Uit";
+  $("pause").textContent = paused ? "Hervatten" : "Pauzeer 15 min";
+
   $("globalToggle").addEventListener("change", async (e) => {
-    const value = e.target.checked;
-    await chrome.runtime.sendMessage({ type: "setEnabled", value });
-    $("globalStatus").textContent = value ? "Aan" : "Uit";
-    $("siteToggle").disabled = !value || !host;
+    await chrome.runtime.sendMessage({ type: "setEnabled", value: e.target.checked });
     chrome.tabs.reload(tab.id);
+    window.close();
+  });
+
+  $("pause").addEventListener("click", async () => {
+    await chrome.runtime.sendMessage(paused ? { type: "resume" } : { type: "pause", minutes: 15 });
+    chrome.tabs.reload(tab.id);
+    window.close();
   });
 
   if (!host) {
     $("siteName").textContent = "Deze pagina";
     $("siteStatus").textContent = "Niet beschikbaar";
     $("siteToggle").disabled = true;
+    $("pick").disabled = true;
   } else {
     $("siteName").textContent = host;
     const blocked = !isWhitelisted(host, whitelist);
     $("siteToggle").checked = blocked;
     $("siteStatus").textContent = blocked ? "Geblokkeerd" : "Gepauzeerd";
-    $("siteToggle").disabled = !enabled;
+    $("siteToggle").disabled = !active;
     $("siteToggle").addEventListener("change", async (e) => {
       const blockHere = e.target.checked;
       await chrome.runtime.sendMessage({ type: "setSiteAllowed", host, allowed: !blockHere });
       $("siteStatus").textContent = blockHere ? "Geblokkeerd" : "Gepauzeerd";
       chrome.tabs.reload(tab.id);
+    });
+    $("pick").addEventListener("click", async () => {
+      await chrome.runtime.sendMessage({ type: "startPicker", tabId: tab.id });
+      window.close();
     });
   }
 
@@ -77,13 +87,11 @@ async function main() {
     const res = await chrome.runtime.sendMessage({ type: "updateLists" });
     btn.disabled = false;
     btn.textContent = "Filterlijsten nu bijwerken";
-    renderListStatus(res && res.busy ? listStatus : res);
+    renderListStatus(res && res.busy ? d.listStatus : res);
   });
 
-  $("reload").addEventListener("click", () => {
-    chrome.tabs.reload(tab.id);
-    window.close();
-  });
+  $("reload").addEventListener("click", () => { chrome.tabs.reload(tab.id); window.close(); });
+  $("openOptions").addEventListener("click", (e) => { e.preventDefault(); chrome.runtime.openOptionsPage(); });
 }
 
 main();

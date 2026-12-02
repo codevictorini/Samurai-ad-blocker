@@ -1,16 +1,43 @@
 // lists.js - filterlijsten downloaden en omzetten naar declarativeNetRequest-regels
-// + cosmetische (element-verberg) regels. Werkt in de service worker en in Node (tests).
+// + cosmetische (element-verberg) regels. Werkt in de service worker, op de opties-pagina en in Node (tests).
 
 const FILTER_LISTS = [
-  { name: "EasyList", url: "https://easylist.to/easylist/easylist.txt" },
-  { name: "EasyPrivacy", url: "https://easylist.to/easylist/easyprivacy.txt" },
-  { name: "EasyList Nederland", url: "https://easylist-downloads.adblockplus.org/easylistdutch.txt" },
-  { name: "Peter Lowe", url: "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblockplus&showintro=0&mimetype=plaintext" },
-  { name: "uBlock filters", url: "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters.txt" }
+  { id: "unbreak", name: "uBlock uitzonderingen (voorkomt kapotte sites)", def: true,
+    url: "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/unbreak.txt" },
+  { id: "easylist", name: "EasyList (advertenties)", def: true,
+    url: "https://easylist.to/easylist/easylist.txt" },
+  { id: "ubo", name: "uBlock filters (advertenties)", def: true,
+    url: "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters.txt" },
+  { id: "easyprivacy", name: "EasyPrivacy (trackers)", def: true,
+    url: "https://easylist.to/easylist/easyprivacy.txt" },
+  { id: "ubopriv", name: "uBlock privacy (trackers)", def: true,
+    url: "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/privacy.txt" },
+  { id: "badware", name: "uBlock badware (malware en phishing)", def: true,
+    url: "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/badware.txt" },
+  { id: "dutch", name: "EasyList Nederland/België", def: true,
+    url: "https://easylist-downloads.adblockplus.org/easylistdutch.txt" },
+  { id: "lowe", name: "Peter Lowe's adserverlijst", def: true,
+    url: "https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblockplus&showintro=0&mimetype=plaintext" },
+  { id: "annoyances", name: "Fanboy Annoyances (cookiemeldingen, irritante pop-ups)", def: false,
+    url: "https://easylist.to/easylist/fanboy-annoyance.txt" },
+  { id: "social", name: "Fanboy Social (deel- en volgknoppen)", def: false,
+    url: "https://easylist.to/easylist/fanboy-social.txt" }
 ];
 
+const DEFAULT_SETTINGS = {
+  popups: true,        // pop-ups zonder klik blokkeren
+  youtube: true,       // YouTube-advertenties blokkeren
+  cosmetic: true,      // advertentie-elementen verbergen
+  stripParams: true,   // volgparameters (utm_, fbclid, gclid...) uit links halen
+  badge: true,         // teller op het icoon
+  updateDays: 3,       // filterlijsten verversen om de n dagen
+  customUrls: [],      // eigen lijst-URL's
+  customFilters: "",   // eigen filters (ABP-syntax)
+  lists: {}            // per lijst aan/uit (anders standaardwaarde)
+};
+
 const MAX_RULES = 25000;   // Chrome staat 30.000 dynamische regels toe
-const FIRST_ID = 100;      // ids < 100 zijn gereserveerd (whitelist, pauze)
+const FIRST_ID = 100;      // ids < 100 zijn gereserveerd (whitelist, pauze, parameters)
 const BUCKETS = 64;        // cosmetische regels per domein verdeeld in emmers
 const DOMAIN_GROUP = 300;  // domeinen per gegroepeerde regel
 
@@ -29,11 +56,27 @@ function bucketOf(host) {
   return h % BUCKETS;
 }
 
+async function getSettings() {
+  const { settings } = await chrome.storage.local.get("settings");
+  const s = Object.assign({}, DEFAULT_SETTINGS, settings || {});
+  s.lists = Object.assign({}, (settings && settings.lists) || {});
+  return s;
+}
+
 // ---------- Netwerkfilters (ABP-syntax) ----------
+const RE_COSM = /#[@?$%]?#/;
+const RE_OPTS = /^[\w\-,~=|.*:]+$/;
+const RE_REGEXISH = /[\\()[\]{}+?|]/;
+const RE_ASCII = /^[\x21-\x7e]+$/;
+const RE_HOSTNAME = /^[a-z0-9][a-z0-9.\-]*$/;
+const RE_DOMAINONLY = /^\|\|([a-z0-9][a-z0-9.\-]*\.[a-z][a-z0-9\-]*)\^?$/i;
+
 function parseNetworkFilter(raw) {
   let line = raw.trim();
-  if (!line || line[0] === "!" || line[0] === "[") return null;
-  if (/#[@?$%]?#/.test(line) || line.includes("$$")) return null; // cosmetisch / HTML-filters
+  if (!line) return null;
+  const c0 = line.charCodeAt(0);
+  if (c0 === 33 /* ! */ || c0 === 91 /* [ */) return null;
+  if (RE_COSM.test(line) || line.includes("$$")) return null;
 
   let allow = false;
   if (line.startsWith("@@")) { allow = true; line = line.slice(2); }
@@ -42,13 +85,12 @@ function parseNetworkFilter(raw) {
   const di = line.lastIndexOf("$");
   if (di >= 0) {
     const cand = line.slice(di + 1);
-    if (/^[\w\-,~=|.*:]+$/.test(cand)) { pattern = line.slice(0, di); optStr = cand; }
+    if (RE_OPTS.test(cand)) { pattern = line.slice(0, di); optStr = cand; }
   }
   if (!pattern) return null;
 
-  // Reguliere-expressiefilters slaan we over
   if (pattern.length > 2 && pattern[0] === "/" && pattern.endsWith("/") &&
-      /[\\()[\]{}+?|]/.test(pattern.slice(1, -1))) return null;
+      RE_REGEXISH.test(pattern.slice(1, -1))) return null;
 
   const pos = [], neg = [];
   let party = null, important = false, matchCase = false;
@@ -75,11 +117,11 @@ function parseNetworkFilter(raw) {
           if (!d) continue;
           const dn = d[0] === "~";
           if (dn) d = d.slice(1);
-          if (!/^[a-z0-9][a-z0-9.\-]*$/.test(d)) return null; // wildcard/unicode: overslaan
+          if (!RE_HOSTNAME.test(d)) return null;
           if (dn) (exInit = exInit || []).push(d);
           else (init = init || []).push(d);
         }
-      } else return null; // niet-ondersteunde optie (popup, csp, redirect, ...)
+      } else return null;
     }
   }
 
@@ -89,13 +131,13 @@ function parseNetworkFilter(raw) {
     if (!types.length) return null;
   }
 
-  if (!/^[\x21-\x7e]+$/.test(pattern)) return null;
+  if (!RE_ASCII.test(pattern)) return null;
 
   let domainOnly = null;
-  const dm = /^\|\|([a-z0-9][a-z0-9.\-]*\.[a-z][a-z0-9\-]*)\^?$/i.exec(pattern);
+  const dm = RE_DOMAINONLY.exec(pattern);
   if (dm) domainOnly = dm[1].toLowerCase();
   else {
-    if (/^\|\|\*/.test(pattern)) return null;
+    if (pattern.startsWith("||*")) return null;
     const core = pattern.replace(/^\|\|?/, "").replace(/\|$/, "");
     if (core.includes("|")) return null;
     if (core.replace(/[*^]/g, "").length < 4) return null;
@@ -109,18 +151,17 @@ const BAD_SEL = /:-abp-|:has-text|:xpath|:matches-|:contains\(|:-ext-|:upward|:r
 
 function parseCosmetic(raw, gen, dom) {
   const line = raw.trim();
-  if (!line || line[0] === "!") return;
+  if (!line || line.charCodeAt(0) === 33) return;
   const i = line.indexOf("##");
   if (i < 0) return;
+  if (RE_COSM.test(line) && line.indexOf("##") !== line.search(RE_COSM)) return;
   if (/#[@?$%]#/.test(line)) return;
   const sel = line.slice(i + 2).trim();
   if (!sel || sel.length > 400 || BAD_SEL.test(sel)) return;
   const doms = line.slice(0, i);
   if (!doms) { gen.add(sel); return; }
   const list = doms.split(",");
-  for (const d of list) {
-    if (!/^[a-z0-9][a-z0-9.\-]*$/i.test(d)) return; // ~negatie, wildcard, unicode -> hele regel overslaan
-  }
+  for (const d of list) if (!RE_HOSTNAME.test(d.toLowerCase())) return;
   for (const d of list) {
     const h = d.toLowerCase();
     let s = dom.get(h);
@@ -137,22 +178,31 @@ function buildFromText(text) {
   const gen = new Set();
   const dom = new Map();
 
-  for (const raw of text.split(/\r?\n/)) {
+  const lines = text.split("\n");
+  for (let li = 0; li < lines.length; li++) {
+    const raw = lines[li];
     const spec = parseNetworkFilter(raw);
     if (spec) {
       if (spec.domainOnly) {
-        const key = JSON.stringify([spec.allow, spec.important, spec.types, spec.party, spec.init, spec.exInit]);
+        const key = (spec.allow ? "A" : "B") + (spec.important ? "i" : "") + "|" +
+          (spec.types ? spec.types.join() : "") + "|" + (spec.party || "") + "|" +
+          (spec.init ? spec.init.join() : "") + "|" + (spec.exInit ? spec.exInit.join() : "");
         let g = groups.get(key);
         if (!g) { g = { spec, domains: new Set() }; groups.set(key, g); }
         g.domains.add(spec.domainOnly);
       } else {
-        const key = JSON.stringify([spec.allow, spec.important, spec.pattern, spec.types, spec.party, spec.init, spec.exInit, spec.matchCase]);
+        const key = (spec.allow ? "A" : "B") + (spec.important ? "i" : "") + "|" + spec.pattern + "|" +
+          (spec.types ? spec.types.join() : "") + "|" + (spec.party || "") + "|" +
+          (spec.init ? spec.init.join() : "") + "|" + (spec.exInit ? spec.exInit.join() : "") + "|" + (spec.matchCase ? 1 : 0);
         if (!seen.has(key)) { seen.add(key); singles.push(spec); }
       }
       continue;
     }
     if (raw.indexOf("##") >= 0) parseCosmetic(raw, gen, dom);
   }
+
+  // Uitzonderingen eerst, zodat die nooit door de limiet sneuvelen
+  singles.sort((a, b) => (b.allow ? 1 : 0) - (a.allow ? 1 : 0));
 
   const rules = [];
   let id = FIRST_ID;
@@ -182,9 +232,9 @@ function buildFromText(text) {
       condition: Object.assign(common(s), { urlFilter: s.pattern, isUrlFilterCaseSensitive: !!s.matchCase })
     });
   }
+  const dropped = Math.max(0, rules.length - MAX_RULES);
   if (rules.length > MAX_RULES) rules.length = MAX_RULES;
 
-  // Cosmetisch: generiek + per-domein emmers
   const buckets = {};
   let domCount = 0;
   for (const [h, set] of dom) {
@@ -192,7 +242,7 @@ function buildFromText(text) {
     (buckets[b] = buckets[b] || {})[h] = [...set].join("\n");
     domCount++;
   }
-  return { rules, generic: [...gen], buckets, genericCount: gen.size, domainCount: domCount };
+  return { rules, dropped, generic: [...gen], buckets, genericCount: gen.size, domainCount: domCount };
 }
 
 // ---------- Chrome-specifiek ----------
@@ -220,18 +270,28 @@ let updating = false;
 async function updateFilterLists() {
   if (updating) return { busy: true };
   updating = true;
+  const t0 = Date.now();
   try {
-    const texts = [];
-    const failed = [];
-    for (const l of FILTER_LISTS) {
+    const settings = await getSettings();
+    const wanted = FILTER_LISTS.filter((l) => (l.id in settings.lists ? settings.lists[l.id] : l.def));
+    for (const u of settings.customUrls || []) {
+      if (typeof u === "string" && /^https:\/\/\S+$/.test(u)) wanted.push({ name: u, url: u });
+    }
+
+    // Alles tegelijk downloaden
+    const results = await Promise.all(wanted.map(async (l) => {
       try {
         const r = await fetch(l.url, { cache: "no-store" });
         if (!r.ok) throw new Error("HTTP " + r.status);
-        texts.push(await r.text());
+        return { name: l.name, text: await r.text() };
       } catch (e) {
-        failed.push(l.name);
+        return { name: l.name, failed: true };
       }
-    }
+    }));
+    const failed = results.filter((r) => r.failed).map((r) => r.name);
+    const texts = results.filter((r) => !r.failed).map((r) => r.text);
+    if (settings.customFilters) texts.unshift(settings.customFilters);
+
     if (!texts.length) {
       const status = { ok: false, time: Date.now(), error: "Geen enkele lijst kon worden gedownload.", failed };
       await chrome.storage.local.set({ listStatus: status });
@@ -245,7 +305,6 @@ async function updateFilterLists() {
     if (removeRuleIds.length) await dnr.updateDynamicRules({ removeRuleIds });
     const added = await safeAddRules(built.rules);
 
-    // Cosmetische opslag vernieuwen
     const oldKeys = [];
     for (let i = 0; i < BUCKETS; i++) oldKeys.push("cosD" + i);
     await chrome.storage.local.remove(oldKeys);
@@ -254,14 +313,14 @@ async function updateFilterLists() {
     await chrome.storage.local.set(toStore);
 
     const status = {
-      ok: true, time: Date.now(), rules: added,
+      ok: true, time: Date.now(), rules: added, dropped: built.dropped,
       generic: built.genericCount, domains: built.domainCount,
-      lists: texts.length, failed
+      lists: wanted.length - failed.length, failed, ms: Date.now() - t0
     };
     await chrome.storage.local.set({ listStatus: status });
     return status;
   } catch (e) {
-    const status = { ok: false, time: Date.now(), error: String(e && e.message || e) };
+    const status = { ok: false, time: Date.now(), error: String((e && e.message) || e) };
     try { await chrome.storage.local.set({ listStatus: status }); } catch (_) {}
     return status;
   } finally {
@@ -270,5 +329,5 @@ async function updateFilterLists() {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { parseNetworkFilter, parseCosmetic, buildFromText, bucketOf, ALL_TYPES };
+  module.exports = { parseNetworkFilter, parseCosmetic, buildFromText, bucketOf, ALL_TYPES, FILTER_LISTS };
 }

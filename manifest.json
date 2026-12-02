@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Samurai Ad Blocker",
-  "version": "2.0.0",
-  "description": "Blokkeert advertenties, trackers, pop-ups en YouTube-reclame met EasyList, EasyPrivacy en meer. Per site uit te zetten.",
+  "version": "3.0.0",
+  "description": "Snelle adblocker: blokkeert advertenties, trackers, pop-ups en YouTube-reclame. Met eigen filters, element-kiezer en veel opties.",
   "minimum_chrome_version": "111",
   "permissions": [
     "declarativeNetRequest",
@@ -10,7 +10,9 @@
     "unlimitedStorage",
     "activeTab",
     "scripting",
-    "alarms"
+    "alarms",
+    "contextMenus",
+    "webNavigation"
   ],
   "host_permissions": ["<all_urls>"],
   "background": { "service_worker": "background.js" },
@@ -22,6 +24,13 @@
       "32": "icons/icon32.png",
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
+    }
+  },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "commands": {
+    "toggle-site": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Adblocker op deze site aan/uit zetten"
     }
   },
   "icons": {

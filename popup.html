@@ -9,11 +9,18 @@
   <header>
     <img src="icons/icon48.png" width="32" height="32" alt="">
     <h1>Samurai Ad Blocker</h1>
+    <a href="#" id="openOptions" title="Opties">⚙</a>
   </header>
 
   <section class="stat">
-    <div id="count" class="count">0</div>
-    <div class="label">geblokkeerd op deze pagina</div>
+    <div class="stat-main">
+      <div id="count" class="count">0</div>
+      <div class="label">op deze pagina</div>
+    </div>
+    <div class="stat-side">
+      <div><b id="today">0</b> <span class="label">vandaag</span></div>
+      <div><b id="total">0</b> <span class="label">totaal</span></div>
+    </div>
   </section>
 
   <section class="row">
@@ -36,6 +43,11 @@
       <input type="checkbox" id="siteToggle">
       <span class="slider"></span>
     </label>
+  </section>
+
+  <section class="actions">
+    <button id="pick" class="secondary">Element blokkeren</button>
+    <button id="pause" class="secondary">Pauzeer 15 min</button>
   </section>
 
   <section class="lists">

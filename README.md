@@ -2,20 +2,36 @@
 
 # Samurai Ad Blocker
 
-Chrome/Edge/Brave-extensie die advertenties, trackers, pop-ups en YouTube-reclame blokkeert.
+Snelle adblocker-extensie (Manifest V3) voor Chrome, Edge en Brave.
 
 ## Installeren
 1. Open `chrome://extensions` en zet **Ontwikkelaarsmodus** aan.
 2. Klik **Uitgepakte extensie laden** en kies deze map.
-3. Open de popup en klik zo nodig op **Filterlijsten nu bijwerken**.
+3. De filterlijsten worden na een paar minuten automatisch gedownload (of klik in de popup op *Filterlijsten nu bijwerken*).
 
-## Hoe het werkt
-- `rules/ads.json`: ingebouwde basisregels (werken direct, ook offline).
-- `lists.js`: downloadt EasyList, EasyPrivacy, EasyList Nederland, Peter Lowe en uBlock filters en zet ze om naar `declarativeNetRequest`-regels (max. 25.000) en element-verbergregels. Automatisch om de 3 dagen.
-- `content.js`: verbergt advertentie-elementen.
-- `main-popup.js`: blokkeert pop-ups zonder gebruikersactie.
-- `main-yt.js` + `youtube.js`: verwijdert YouTube-advertentiedata en slaat resterende advertenties over.
-- Popup: globale aan/uit, pauze per site, teller en lijst-update.
+## Functies
+- **Netwerkblokkering** via `declarativeNetRequest` (native, geen vertraging van het laden): EasyList, uBlock filters, EasyPrivacy, uBlock privacy, uBlock badware, EasyList Nederland/België, Peter Lowe en uBlock-uitzonderingen. Optioneel: Fanboy Annoyances (cookiemeldingen) en Social.
+- **Elementen verbergen** (cosmetische filters) met per-domein opzoeken, zodat een pagina alleen de selectors laadt die nodig zijn.
+- **YouTube-advertenties**: advertentiedata wordt uit de spelerrespons gehaald; resterende advertenties worden gebeurtenisgestuurd overgeslagen.
+- **Pop-ups blokkeren** zonder gebruikersactie.
+- **Volgparameters verwijderen** (`utm_*`, `fbclid`, `gclid`, ...) uit adressen.
+- **Element-kiezer**: klik op een element om het voortaan te verbergen (popup of rechtermuisknopmenu).
+- **Eigen filters en eigen lijst-URL's** in Adblock Plus-syntax.
+- **Pauzeren**: per site, globaal, of tijdelijk 15 minuten. Sneltoets `Alt+Shift+S` voor de huidige site.
+- **Statistieken** (vandaag, 30 dagen, totaal), **back-up/import** van instellingen en een volledige **opties-pagina**.
+
+## Bestanden
+| Bestand | Rol |
+|---|---|
+| `rules/ads.json` | ingebouwde basisregels (direct actief, ook offline) |
+| `lists.js` | lijsten downloaden en omzetten naar DNR- en verbergregels |
+| `background.js` | regels, pauze, alarmen, statistieken, menu en sneltoets |
+| `content.js` | verbergt elementen (ingebouwd + lijsten + eigen) |
+| `main-popup.js`, `main-yt.js`, `youtube.js` | pop-upblokkering en YouTube |
+| `picker.js` | element-kiezer |
+| `popup.*`, `options.*` | gebruikersinterface |
 
 ## Ontwikkelen
-`python3 tools/gen.py` genereert `rules/ads.json` en de iconen opnieuw. `node tools/test.js` test de filterparser.
+- `python3 tools/gen.py` genereert `rules/ads.json` opnieuw.
+- `node tools/test.js` test de filterparser.
+- Beperking: Chrome staat maximaal 30.000 dynamische regels toe; er worden er 25.000 gebruikt. Domeinregels worden gegroepeerd, zodat bijna alles past.

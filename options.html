@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Samurai Ad Blocker – Opties</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon128.png" width="56" height="56" alt="">
+    <div>
+      <h1>Samurai Ad Blocker</h1>
+      <p class="muted">Opties</p>
+    </div>
+    <button id="save" class="primary">Opslaan</button>
+  </header>
+  <p id="saved" class="saved" hidden>Opgeslagen ✔</p>
+
+  <main>
+    <section>
+      <h2>Algemeen</h2>
+      <label class="opt"><input type="checkbox" id="cosmetic"> <span><b>Advertentie-elementen verbergen</b><small>Verbergt lege advertentievlakken en banners die na het blokkeren overblijven.</small></span></label>
+      <label class="opt"><input type="checkbox" id="popups"> <span><b>Pop-ups blokkeren</b><small>Blokkeert vensters die zonder klik openen.</small></span></label>
+      <label class="opt"><input type="checkbox" id="youtube"> <span><b>YouTube-advertenties blokkeren</b><small>Haalt advertentiegegevens weg en slaat resterende advertenties over.</small></span></label>
+      <label class="opt"><input type="checkbox" id="stripParams"> <span><b>Volgparameters uit links verwijderen</b><small>Haalt utm_*, fbclid, gclid en vergelijkbare parameters uit het adres.</small></span></label>
+      <label class="opt"><input type="checkbox" id="badge"> <span><b>Teller op het icoon tonen</b><small>Aantal geblokkeerde verzoeken op de huidige pagina.</small></span></label>
+      <p class="muted">Sneltoets om de adblocker op de huidige site te pauzeren: <b>Alt+Shift+S</b> (aanpasbaar via <code>chrome://extensions/shortcuts</code>).</p>
+    </section>
+
+    <section>
+      <h2>Filterlijsten</h2>
+      <div id="lists"></div>
+      <div class="row">
+        <label>Automatisch verversen om de
+          <select id="updateDays">
+            <option value="1">1 dag</option><option value="2">2 dagen</option>
+            <option value="3">3 dagen</option><option value="7">7 dagen</option>
+          </select>
+        </label>
+        <button id="updateNow">Nu bijwerken</button>
+      </div>
+      <p id="listStatus" class="muted"></p>
+      <h3>Eigen lijsten (https-adres, één per regel)</h3>
+      <textarea id="customUrls" rows="3" placeholder="https://voorbeeld.nl/mijn-lijst.txt"></textarea>
+    </section>
+
+    <section>
+      <h2>Eigen filters</h2>
+      <p class="muted">Schrijf je eigen regels in Adblock Plus-syntax, bijvoorbeeld <code>||ads.voorbeeld.nl^</code> of <code>voorbeeld.nl##.banner</code>. Ze worden meegenomen bij het bijwerken.</p>
+      <textarea id="customFilters" rows="6" spellcheck="false"></textarea>
+    </section>
+
+    <section>
+      <h2>Uitgezette sites</h2>
+      <div id="whitelist" class="items"></div>
+    </section>
+
+    <section>
+      <h2>Zelf verborgen elementen</h2>
+      <div id="userCos" class="items"></div>
+    </section>
+
+    <section>
+      <h2>Statistieken</h2>
+      <p>Vandaag: <b id="sToday">0</b> · Laatste 30 dagen: <b id="sMonth">0</b> · Totaal: <b id="sTotal">0</b></p>
+      <button id="resetStats">Statistieken wissen</button>
+    </section>
+
+    <section>
+      <h2>Back-up</h2>
+      <div class="row">
+        <button id="export">Instellingen exporteren</button>
+        <button id="importBtn">Importeren…</button>
+        <input type="file" id="importFile" accept="application/json" hidden>
+      </div>
+    </section>
+  </main>
+
+  <script src="lists.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

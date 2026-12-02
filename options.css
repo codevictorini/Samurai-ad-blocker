@@ -1,0 +1,37 @@
+:root {
+  --bg: #fbf7f0; --fg: #14110F; --muted: #5A4F42; --card: #fff; --line: #e6dccb;
+  --red: #D7263D; --gold: #C9A24B;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #14110F; --fg: #F4EBDD; --muted: #b4a794; --card: #1d1815; --line: #332b25; }
+}
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 760px; padding: 24px; background: var(--bg); color: var(--fg);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+header div { flex: 1; }
+h1 { margin: 0; font-size: 24px; }
+h2 { margin: 0 0 12px; font-size: 17px; border-left: 4px solid var(--red); padding-left: 10px; }
+h3 { font-size: 14px; margin: 16px 0 6px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-top: 16px; }
+.muted { color: var(--muted); margin: 4px 0; font-size: 13px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; cursor: pointer; }
+.opt input { margin-top: 4px; accent-color: var(--red); }
+.opt small { display: block; color: var(--muted); font-weight: 400; }
+.row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+textarea, select { width: 100%; padding: 8px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--fg); font: 13px ui-monospace, Menlo, Consolas, monospace; }
+select { width: auto; font-family: inherit; }
+button { padding: 8px 14px; border: 0; border-radius: 8px; background: var(--line); color: var(--fg);
+  cursor: pointer; font: inherit; font-size: 13px; }
+button:hover { filter: brightness(.95); }
+button.primary { background: var(--red); color: #fff; font-weight: 600; }
+button:disabled { opacity: .6; cursor: wait; }
+.saved { color: #188038; margin: 4px 0; }
+.items { display: flex; flex-direction: column; gap: 6px; }
+.item { display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+.item code { word-break: break-all; }
+.item button { padding: 4px 10px; flex: none; }
+code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+.empty { color: var(--muted); font-size: 13px; }
