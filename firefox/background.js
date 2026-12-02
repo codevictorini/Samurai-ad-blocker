@@ -279,7 +279,7 @@ async function seedBundled() {
 }
 
 // Where users land after removing the extension.
-const UNINSTALL_URL = "https://codevictorini.github.io/Samurai-ad-blocker/uninstall.html";
+const UNINSTALL_URL = "https://codevictorini.github.io/portfolio/verwijderfeedback.html?extension=samurai";
 try { chrome.runtime.setUninstallURL(UNINSTALL_URL); } catch (e) {}
 
 const WEBSITE = "https://codevictorini.github.io/Samurai-ad-blocker/";
