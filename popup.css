@@ -48,3 +48,7 @@ button {
 button.secondary { background: var(--card); color: var(--fg); }
 button.secondary:hover { filter: brightness(.95); }
 button:disabled { opacity: .6; cursor: wait; }
+
+.links { display: flex; gap: 14px; justify-content: center; margin-top: 10px; font-size: 12px; }
+.links a { color: var(--muted, inherit); opacity: .8; }
+.links a:hover { opacity: 1; }

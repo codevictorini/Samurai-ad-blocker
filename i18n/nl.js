@@ -80,6 +80,9 @@
   statToday: "Vandaag",
   statMonth: "Laatste 30 dagen",
   statTotal: "Totaal",
+  linkWebsite: "Website",
+  linkPrivacy: "Privacybeleid",
+  linkGithub: "GitHub",
   optResetStats: "Statistieken wissen",
 
   secBackup: "Back-up",

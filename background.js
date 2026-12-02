@@ -279,7 +279,12 @@ async function seedBundled() {
   }
 }
 
-chrome.runtime.onInstalled.addListener((d) => init(d.reason));
+const WEBSITE = "https://codevictorini.github.io/Samurai-ad-blocker/";
+chrome.runtime.onInstalled.addListener((d) => {
+  init(d.reason);
+  // Open the website once, right after a fresh install (not on updates or browser start).
+  if (d.reason === "install") chrome.tabs.create({ url: WEBSITE }).catch(() => {});
+});
 chrome.runtime.onStartup.addListener(() => init("startup"));
 
 chrome.alarms.onAlarm.addListener(async (a) => {

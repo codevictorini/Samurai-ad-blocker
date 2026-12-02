@@ -35,3 +35,5 @@ button:disabled { opacity: .6; cursor: wait; }
 .item button { padding: 4px 10px; flex: none; }
 code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
 .empty { color: var(--muted); font-size: 13px; }
+
+.links { display: flex; gap: 18px; flex-wrap: wrap; }

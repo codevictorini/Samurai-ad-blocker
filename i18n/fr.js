@@ -80,6 +80,9 @@
   statToday: "Aujourd'hui",
   statMonth: "30 derniers jours",
   statTotal: "Total",
+  linkWebsite: "Site web",
+  linkPrivacy: "Confidentialité",
+  linkGithub: "GitHub",
   optResetStats: "Effacer les statistiques",
 
   secBackup: "Sauvegarde",

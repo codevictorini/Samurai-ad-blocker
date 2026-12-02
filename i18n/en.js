@@ -83,6 +83,9 @@
   statToday: "Today",
   statMonth: "Last 30 days",
   statTotal: "Total",
+  linkWebsite: "Website",
+  linkPrivacy: "Privacy policy",
+  linkGithub: "GitHub",
   optResetStats: "Clear statistics",
 
   secBackup: "Backup",
