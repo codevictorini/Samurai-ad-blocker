@@ -326,12 +326,20 @@ footer .brand{font-size:16px}
 (function(){
   var el=document.getElementById('members');
   if(!el||!window.fetch)return;
+  var KEY='samurai-members',MAX=6*60*60*1000;
+  function show(n){
+    var f=new Intl.NumberFormat('en').format(n);
+    el.textContent=n===1?'1 person is already in our Discord.':f+' people are already in our Discord.';
+  }
+  var cached=null;
+  try{cached=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+  if(cached&&cached.n&&Date.now()-cached.t<MAX){show(cached.n);return;}
   fetch('https://discord.com/api/v9/invites/FQEDvvkNzM?with_counts=true').then(function(r){return r.json()}).then(function(d){
     var n=d&&d.approximate_member_count;
     if(!n)return;
-    var f=new Intl.NumberFormat('en').format(n);
-    el.textContent=n===1?'1 person is already in our Discord.':f+' people are already in our Discord.';
-  }).catch(function(){});
+    show(n);
+    try{localStorage.setItem(KEY,JSON.stringify({n:n,t:Date.now()}));}catch(e){}
+  }).catch(function(){ if(cached&&cached.n)show(cached.n); });
 })();
 </script>
 </body>
