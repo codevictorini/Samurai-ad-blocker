@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+  <title>Schone Web Adblocker</title>
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" width="32" height="32" alt="">
+    <h1>Schone Web Adblocker</h1>
+  </header>
+
+  <section class="stat">
+    <div id="count" class="count">0</div>
+    <div class="label">geblokkeerd op deze pagina</div>
+  </section>
+
+  <section class="row">
+    <div>
+      <strong>Adblocker</strong>
+      <div class="sub" id="globalStatus">Aan</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="globalToggle">
+      <span class="slider"></span>
+    </label>
+  </section>
+
+  <section class="row">
+    <div>
+      <strong id="siteName">Deze site</strong>
+      <div class="sub" id="siteStatus">Geblokkeerd</div>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="siteToggle">
+      <span class="slider"></span>
+    </label>
+  </section>
+
+  <section class="lists">
+    <div class="sub" id="listStatus">Filterlijsten: laden…</div>
+    <button id="update" class="secondary">Filterlijsten nu bijwerken</button>
+  </section>
+
+  <footer>
+    <button id="reload">Pagina herladen</button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
