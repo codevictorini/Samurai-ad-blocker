@@ -3,6 +3,12 @@
 All notable changes to Samurai Ad Blocker. Newest first. Versions follow the
 `manifest.json` of the extension; the Chrome and Firefox builds share version numbers.
 
+## 3.5.2 - 2026-12-03
+### Fixed
+- Version 3.5.1 was published with an empty `manifest.json` and could not be loaded. Restored. Do not use 3.5.1.
+### Changed
+- The Discord button uses the Discord icon (Font Awesome Free, CC BY 4.0) instead of a generic chat bubble, in the popup and on the website.
+
 ## 3.5.1 - 2026-12-02
 ### Added
 - "Creator" link to the creator's portfolio in the popup, on the options page, on the website menu and in the README.
