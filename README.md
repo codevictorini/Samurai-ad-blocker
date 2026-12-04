@@ -9,6 +9,7 @@ No account, no tracking, no other extension needed.
 
 <p align="center">
 <a href="https://codevictorini.github.io/Samurai-ad-blocker/">Website</a> ·
+<a href="https://chromewebstore.google.com/detail/dafdmaejjdlepjfkfdlpjfafjihhmaid">Chrome Web Store</a> ·
 <a href="#install">Install</a> ·
 <a href="#features">Features</a> ·
 <a href="https://codevictorini.github.io/Samurai-ad-blocker/privacy.html">Privacy policy</a> ·
@@ -26,6 +27,8 @@ Samurai Ad Blocker removes ads, pop-ups and trackers while you browse. Network r
 ## Install
 
 ### Chrome, Edge and Brave
+
+The easiest way: [**Add it from the Chrome Web Store**](https://chromewebstore.google.com/detail/dafdmaejjdlepjfkfdlpjfafjihhmaid). The store version can be a little behind the newest release here. To install the newest version by hand:
 
 1. [Download the repository](https://github.com/codevictorini/Samurai-ad-blocker/archive/refs/heads/main.zip) and unpack it, or run `git clone https://github.com/codevictorini/Samurai-ad-blocker.git`.
 2. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`) and turn on **Developer mode**.

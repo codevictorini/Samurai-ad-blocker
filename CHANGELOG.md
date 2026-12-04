@@ -3,6 +3,10 @@
 All notable changes to Samurai Ad Blocker. Newest first. Versions follow the
 `manifest.json` of the extension; the Chrome and Firefox builds share version numbers.
 
+## Unreleased
+### Added
+- Chrome Web Store link (version 3.2.0 is live in the store) on the website and in the README.
+
 ## 3.5.2 - 2026-12-03
 ### Fixed
 - Version 3.5.1 was published with an empty `manifest.json` and could not be loaded. Restored. Do not use 3.5.1.
